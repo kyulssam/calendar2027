@@ -6,7 +6,7 @@ window.APP_CONFIG = {
   apiUrl: '',
 
   // 선생님 Canva 달력 템플릿 링크 (5차시 바로가기 버튼)
-  canvaTemplateUrl: '',
+  canvaTemplateUrl: 'https://script.google.com/macros/s/AKfycbydkmXXMulmTiFXQp2V8m1zd8qoTNRIvDLp3sIHAv-3VAdMA8Y5IO2nKYL_BtHICFYW/exec',
 
   // 달력 이미지 비율 (4차시 꼬리 문장에 들어가요) 예: '가로 4:3', '세로 3:4'
   ratio: '가로 4:3',
