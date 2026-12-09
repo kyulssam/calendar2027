@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 나만의 AI 달력</title>
+<meta name="claude:search" content="학생이 생성형 AI로 2027년 달력을 만드는 7차시 수업을 차시별 탭으로 따라 하는 수업 안내 웹앱입니다. 단계 카드, 그림카드로 조립하는 프롬프트, 복사·읽어주기 버튼, QR 만들기, 반응 버튼이 있는 온라인 전시회가 있습니다. 흰 카드가 회색 바탕 위에 쌓이고 초록 알약 버튼을 쓰는 밝은 피드형 화면입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 친절한 수업 도우미 — 짧은 문장, 큰 글씨, 한 번에 한 가지
+   IDEA: 딜 피드처럼 흰 카드가 쌓이는 '오늘 할 일' 피드, 반응 알약은 전시회의 투표 버튼
+   PICTURE: 지금 하는 단계 카드와 프롬프트 조립기 자체가 화면의 주인공
+   COLOUR/TYPE: 브랜드 그린 #30a83c(행동·완료), 민트(번호·완료), 핫 레드(하트), 쿨 그레이 바탕 / Pretendard 500·700
+   LAYOUT: 상단 알약 탭 → 왼쪽 카드 피드 + 오른쪽 사이드 카드, 860px 아래에서는 한 줄 */
+:root{color-scheme:light dark;
+--primary:#30a83c;--gs:light-dark(#197e25,#7fd88a);--mint:light-dark(#defde4,#173b1d);--hot:light-dark(#ce1736,#ff6b82);--hot-bg:light-dark(#fff0f2,#3a1620);--cold:light-dark(#034eb1,#7fb2ff);--warm:#fb6001;--premium:light-dark(#7457dd,#b5a3ff);
+--canvas:light-dark(#f3f5f7,#121416);--surface:light-dark(#fff,#1c1f22);--ink:light-dark(#000,#f2f3f4);--body:light-dark(#6b6d70,#a9acb0);--muted:light-dark(#a7a9ac,#6f7276);--line:light-dark(#dfe1e4,#2e3236);--warn-bg:light-dark(#faf9ca,#3a3710);--warn:light-dark(#9f5c0c,#f0c46a);
+--rs:4px;--rm:8px;--rf:540px;--sh:0 4px 12px rgba(11,22,44,.09)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--canvas);color:var(--ink);font:500 18px/1.5 Pretendard,-apple-system,'Malgun Gothic',sans-serif;overflow-x:clip;word-break:keep-all}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:var(--rf);font-size:16px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;white-space:nowrap;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn-p{background:var(--primary);border-color:var(--primary);color:#fff}.btn-p:hover{background:#197e25}
+.btn-g{border-color:var(--primary);color:var(--gs)}.btn-lg{min-height:52px;font-size:18px;padding:0 24px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:var(--rs);font-size:14px;font-weight:700}
+.b-mint{background:var(--mint);color:var(--gs)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-fill{background:var(--canvas);color:var(--body)}.b-prem{color:var(--premium);border:1px solid var(--line)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--rm);padding:20px}
+</style>
+</head>
+<body>
+
+<style>
+.nav{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.nav-in{max-width:1360px;margin:0 auto;padding:12px 16px 10px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
+.brand b{display:block;font-size:20px;line-height:1.2}.brand small{color:var(--body);font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--rf);padding:3px;background:var(--surface)}
+.seg button{border:0;background:transparent;border-radius:var(--rf);min-height:40px;padding:0 16px;font-weight:700;font-size:16px;color:var(--body)}
+.seg button[aria-pressed=true]{background:var(--primary);color:#fff}
+.strip{max-width:1360px;margin:0 auto;padding:0 16px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}
+.tab{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--rf);border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:16px}
+.tab .n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--canvas);font-size:14px}
+.tab[aria-selected=true]{background:var(--primary);border-color:var(--primary);color:#fff}
+.tab[aria-selected=true] .n{background:rgba(255,255,255,.25)}
+.tab .ok{color:var(--gs)}.tab[aria-selected=true] .ok{color:#fff}
+</style>
+<header class="nav">
+  <div class="nav-in">
+    <div class="brand"><span class="logo">27</span><div><b id="bTitle">나만의 AI 달력 만들기</b><small id="bSub">차시를 고르고, 순서대로 따라 해요</small></div></div>
+    <div class="tools" id="navTools">
+      <a class="btn btn-g" id="backBtn" hidden>← 수업 화면</a>
+      <div class="seg" role="group" aria-label="수준 고르기"><button data-level="seed">🌱 씨앗</button><button data-level="sprout">🌿 새싹</button></div>
+      <button class="btn" id="speedBtn">🔊 느리게</button>
+    </div>
+  </div>
+  <nav class="strip" id="tabs" role="tablist" aria-label="차시"></nav>
+</header>
+
+<style>
+.shell{max-width:1360px;margin:0 auto;padding:20px 24px 48px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+@media(max-width:1100px){.shell{grid-template-columns:minmax(0,1fr) 280px;padding:16px}}
+.feed,.side{display:flex;flex-direction:column;gap:12px}.side{position:sticky;top:132px}
+@media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}.side .links,.side .help{display:none}}
+.goal h1{font-size:clamp(26px,4vw,34px);line-height:1.15;margin:12px 0 16px;text-wrap:balance}
+.st{font-size:22px;font-weight:700;margin:0 0 4px}.sub{color:var(--body);font-size:16px;margin:0 0 14px}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px}
+.num{width:56px;height:56px;border-radius:var(--rm);background:var(--mint);color:var(--gs);display:grid;place-items:center;font-size:24px;font-weight:700}
+.step.done .num{background:var(--primary);color:#fff}.step.done .tx{color:var(--body)}
+.tx{font-size:20px;font-weight:700;line-height:1.4;border-radius:4px}.tip{color:var(--body);font-size:16px;margin-top:4px}
+.foot{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.step.done .chk{background:var(--primary);color:#fff;border-color:var(--primary)}
+.reading{background:var(--warn-bg)!important;box-shadow:0 0 0 6px var(--warn-bg)}
+.pbox{background:var(--canvas);border-radius:var(--rm);padding:16px;font-size:18px;line-height:1.65;white-space:pre-wrap}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.gl{font-weight:700;font-size:17px;margin:18px 0 8px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.picks.sm{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
+.pick{position:relative;border:2px solid var(--line);background:var(--surface);border-radius:var(--rm);padding:10px 6px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:16px;text-align:center}
+.picks.sm .pick{min-height:64px}
+.pick .em{font-size:32px;line-height:1}.pick small{font-weight:500;font-size:13px;color:var(--body)}
+.pick[aria-pressed=true]{border-color:var(--primary);background:var(--mint);color:var(--gs)}
+.pick .star{position:absolute;top:4px;right:6px;font-size:12px;color:var(--warm)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:var(--rf);border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:16px}
+.chip:hover{border-color:var(--primary);color:var(--gs)}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row .m{font-weight:700}.row .t{font-size:16px}.row .t.empty{color:var(--muted)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.mt{border:1px solid var(--line);border-radius:var(--rm);padding:12px;display:flex;flex-direction:column;gap:8px}
+.mt.done{border-color:var(--primary);background:var(--mint)}.mt b{font-size:20px}.mt .btn{min-height:40px;font-size:15px;padding:0 12px}
+.bar{height:10px;background:var(--canvas);border-radius:var(--rf);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--primary);transition:width .3s}
+.fld{margin-bottom:14px}.fld label{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
+.in{width:100%;min-height:48px;border:1px solid var(--line);border-radius:var(--rf);padding:10px 20px;font-size:17px;background:var(--surface)}
+textarea.in{border-radius:var(--rm);min-height:120px;resize:vertical;line-height:1.6}
+.in:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--mint)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.qr{display:grid;place-items:center;min-height:180px;background:var(--canvas);border-radius:var(--rm);padding:12px}
+.qr img{width:200px;height:200px;background:#fff;padding:10px;border-radius:var(--rm)}
+.links{display:flex;flex-direction:column;gap:8px}.links .btn{justify-content:flex-start}
+.done-card{background:var(--mint);border-color:var(--primary);color:var(--gs);font-weight:700;font-size:20px;display:flex;align-items:center;gap:12px}
+</style>
+<main class="shell"><section class="feed" id="feed" aria-live="polite"></section><aside class="side" id="side"></aside></main>
+
+<style>
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.art{background:var(--surface);border:1px solid var(--line);border-radius:var(--rm);overflow:hidden;display:flex;flex-direction:column}
+.cov{aspect-ratio:4/3;background:var(--canvas);display:grid;place-items:center;font-size:56px;overflow:hidden;border:0;padding:0;width:100%}
+.cov img{width:100%;height:100%;object-fit:cover}
+.art .bd{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.art h3{margin:0;font-size:18px;line-height:1.3}.art p{margin:0;color:var(--body);font-size:15px}
+.rx{display:inline-flex;border:1px solid var(--line);border-radius:var(--rf);overflow:hidden;align-self:flex-start;margin-top:auto}
+.rx button{border:0;background:var(--surface);min-height:42px;padding:0 10px;font-weight:700;font-size:15px;color:var(--body);display:inline-flex;gap:4px;align-items:center}
+.rx button+button{border-left:1px solid var(--line)}.rx button.on{color:var(--hot);background:var(--hot-bg)}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.show{position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+.show.open{display:flex}
+.show .box{background:var(--surface);border-radius:var(--rm);max-width:900px;width:100%;max-height:100%;overflow:auto}
+.show .cov{aspect-ratio:16/10;font-size:120px}.show .bd{padding:20px;display:flex;flex-direction:column;gap:10px}
+.show h3{margin:0;font-size:28px}.show .nv{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.asm{display:block}
+@media(min-width:1100px){.asm{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}.asm .out{position:sticky;top:150px;background:var(--surface);border:1px solid var(--line);border-radius:var(--rm);padding:16px}.asm .out .gl{margin-top:0}.asm .out .acts .btn{flex:1 1 auto}}
+.gmode .strip,.gmode .seg,.gmode #speedBtn,.gmode .side{display:none!important}
+.gmode .shell{grid-template-columns:minmax(0,1fr);max-width:1480px}
+.gmode .gal{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.gform summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.gform summary::-webkit-details-marker{display:none}.gform[open] summary{margin-bottom:12px}
+.qrbig{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.qrbig img{width:160px;height:160px;background:#fff;padding:8px;border-radius:var(--rm);border:1px solid var(--line)}
+@media(max-width:600px){.nav-in{padding:10px 12px 8px}.brand b{font-size:17px}.brand small{display:none}.logo{width:40px;height:40px}.shell{padding:12px}
+  .gal,.gmode .gal{grid-template-columns:minmax(0,1fr);gap:12px}.card{padding:16px}.ghead .tools{width:100%}.ghead .tools>*{flex:1}
+  .st{font-size:20px}}
+@media(min-width:601px) and (max-width:900px){.gal,.gmode .gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.show{padding:clamp(0px,3vw,32px)}
+.show .box{max-width:1180px;max-height:100%;display:flex;flex-direction:column}
+.show .cov{cursor:default}.show .rx{margin-top:4px}.show .cov img{object-fit:contain}
+@media(min-width:900px) and (orientation:landscape){.show .box{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);height:min(88vh,760px)}.show .cov{aspect-ratio:auto;height:100%}.show .bd{overflow:auto}.show .nv{margin-top:auto}}
+@media(max-width:899px),(orientation:portrait){.show .cov{aspect-ratio:auto;height:52vh;height:52dvh}}
+@media(max-width:600px){.show{padding:0}.show .box{height:100%;border-radius:0}.show .cov{flex:1;height:auto;min-height:0}.show h3{font-size:22px}.show .nv .btn{flex:1;padding:0 10px}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#000;color:#fff;padding:14px 22px;border-radius:var(--rf);font-weight:700;font-size:17px;box-shadow:0 11px 15px -11px rgba(0,0,0,.38),var(--sh);opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:calc(100% - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="show" id="show" role="dialog" aria-modal="true" aria-label="전시 크게 보기"></div>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ---------- 설정: config.js 의 APP_CONFIG 값을 씀 ---------- */
+const CFG = Object.assign({apiUrl: '', canvaTemplateUrl: '', ratio: '가로 4:3', siteUrl: ''}, window.APP_CONFIG || {});
+const LIVE = /^https:\/\/script\.google\.com\//.test(CFG.apiUrl || '');
+
+/* ---------- 수업 데이터 ---------- */
+const LINKS = {
+  gemini: ['✨ Gemini 열기', 'https://gemini.google.com/app'],
+  canva: ['🎨 Canva 열기', 'https://www.canva.com/'],
+  template: ['📅 선생님 달력 템플릿', () => CFG.canvaTemplateUrl],
+  pixabay: ['🖼️ Pixabay (무료 사진)', 'https://pixabay.com/ko/'],
+  unsplash: ['📷 Unsplash (무료 사진)', 'https://unsplash.com/ko'],
+  drive: ['📁 구글 드라이브', 'https://drive.google.com/']
+};
+const S = (t, tip) => ({t, tip});
+const LESSONS = [
+  {short:'캐릭터', title:'나를 닮은 캐릭터 만들기', goal:'내 얼굴을 닮은 캐릭터를 만들어요.', links:['gemini'], extras:['charMaker','fix1'], steps:[
+    S('Gemini를 열어요.','학교(cberi) 구글 계정으로 로그인해요.'),
+    S('+ 버튼을 눌러 내 얼굴 사진을 올려요.','얼굴이 정면으로 잘 보이는 사진이 좋아요.'),
+    S('아래에서 프롬프트를 복사해서 붙여 넣어요.','Ctrl 키를 누른 채 V를 누르면 붙여 넣어져요.'),
+    S('마음에 들 때까지 고쳐 달라고 해요.','아래 고치기 카드를 눌러 복사해 보세요.'),
+    S('캐릭터 그림을 내려받아요. 이름은 내캐릭터로 해요.','피규어형 전신 그림이 달력의 기준 캐릭터가 돼요.')]},
+  {short:'폴더·장소', title:'내 폴더 만들고 장소 모으기', goal:'내 폴더를 만들고, 가고 싶은 장소 사진을 모아요.', links:['pixabay','unsplash'], extras:['places'], steps:[
+    S('바탕화면 빈 곳에서 마우스 오른쪽 버튼을 눌러요.'),
+    S('새로 만들기 → 폴더를 눌러요.'),
+    S('폴더 이름을 내이름_달력으로 바꿔요.','예) 김청암_달력'),
+    S('1차시에 만든 내캐릭터 그림을 내 폴더로 옮겨요.','다운로드 폴더에 있어요. 끌어다 놓으면 돼요.'),
+    S('무료 사진 사이트에서 가고 싶은 장소를 찾아요.','다른 사람이 찍은 사진을 허락 없이 쓰지 않으려고 무료 사이트를 써요.'),
+    S('사진을 내려받아 내 폴더에 저장하고, 장소 이름으로 바꿔요.','예) 스위스_알프스.jpg')]},
+  {short:'달 정하기', title:'어울리는 달 정하고 프롬프트 만들기', goal:'장소마다 어울리는 달을 정하고, 그림 주문서를 만들어요.', links:[], extras:['builder','board'], steps:[
+    S('월별 카드를 보고, 달마다 어떤 계절인지 알아봐요.'),
+    S('내 장소 사진을 보고 어울리는 달을 정해요.','호주는 12월이 여름이에요! 나라마다 계절이 달라요.'),
+    S('달을 고르고 프롬프트를 만들어 그 달에 넣어요.'),
+    S('12개월을 다 채우면 전체 복사를 눌러 메모장에 붙여 넣어요.'),
+    S('메모장을 내 폴더에 프롬프트라는 이름으로 저장해요.','이 앱은 저장되지 않아요. 새로고침하기 전에 꼭 저장해요.')]},
+  {short:'그림 만들기', title:'월별 그림 만들기', goal:'내 캐릭터가 나오는 1월부터 12월까지 그림을 만들어요.', links:['gemini'], extras:['months','tail','fix4'], steps:[
+    S('Gemini에서 새 채팅을 열어요.'),
+    S('내캐릭터 그림과 그 달의 장소 사진, 2장을 올려요.','꼭 내캐릭터 그림을 첫 번째로 올려요.'),
+    S('그 달의 프롬프트를 복사해서 붙여 넣어요.','아래 달 카드의 복사 버튼을 누르면 꼬리 문장까지 함께 복사돼요.'),
+    S('그림을 보고 필요하면 고쳐 달라고 해요.'),
+    S('내려받아 내 폴더에 01월처럼 이름을 붙여 저장해요.'),
+    S('다음 달도 똑같이 해요.','생성 횟수 제한에 걸리면 다음 시간에 이어서 해요.')]},
+  {short:'Canva', title:'Canva로 달력 완성하기', goal:'Canva로 나만의 달력을 완성해요.', links:['canva','template'], extras:['titleMaker'], steps:[
+    S('Canva를 열어요.','학교 계정으로 로그인해요.'),
+    S('선생님 달력 템플릿을 열고 사본 만들기를 눌러요.'),
+    S('내 폴더의 그림 12장을 업로드해요.','Ctrl 키를 누른 채 여러 장을 골라 한 번에 올릴 수 있어요.'),
+    S('그림을 달마다 맞는 페이지에 끌어다 놓아요.'),
+    S('표지에 제목을 써요.','아래 제목 만들기를 써 보세요.'),
+    S('그림과 날짜가 가려지지 않았는지 확인해요.')]},
+  {short:'영상·QR', title:'움직이는 영상과 QR 만들기', goal:'내 그림을 움직이는 영상으로 만들고, QR로 달력에 붙여요.', links:['gemini','drive','canva'], extras:['video','qr'], steps:[
+    S('Gemini에서 영상 만들기를 골라요.'),
+    S('마음에 드는 달 그림을 올리고 영상 프롬프트를 붙여 넣어요.'),
+    S('영상을 내려받아 내 폴더에 저장해요.'),
+    S('구글 드라이브에 영상을 올려요.'),
+    S('공유를 눌러 링크가 있는 모든 사용자로 바꾸고, 링크를 복사해요.','이렇게 해야 가족과 친구도 영상을 볼 수 있어요.'),
+    S('아래 QR 만들기 칸에 링크를 붙여 넣고 QR 그림을 저장해요.'),
+    S('영상 2개를 만들 때까지 한 번 더 해요.'),
+    S('Canva 달력의 그 달 페이지에 QR을 붙여요.')]},
+  {short:'전시회', title:'출력하고 전시하기', goal:'달력을 출력하고, 친구들과 온라인 전시회를 열어요.', links:['canva'], extras:['galleryLink','gallery'], steps:[
+    S('Canva에서 공유 → 다운로드 → PDF 인쇄를 골라 내려받아요.'),
+    S('선생님께 출력을 부탁해요.'),
+    S('Canva 공유에서 공개 보기 링크를 복사해요.'),
+    S('아래 전시회에 내 달력을 올려요.'),
+    S('친구 달력을 보고 반응 버튼을 눌러요.'),
+    S('출력한 달력의 QR을 휴대폰으로 찍어 친구 영상을 봐요.')]}
+];
+
+const O = (label, em, v, sub) => ({label, em, v: v ?? label, sub});
+const STYLES = [O('피규어형','🧸','figure','전신 · 점토 질감'), O('이모지형','😄','emoji','얼굴 · 손동작'), O('3D 일러스트형','🎨','illust','동그란 볼 · 니트 질감')];
+const STYLE_TXT = {
+  figure: {head:'이 사진 속 사람을 닮은 3D 피규어 캐릭터로 만들어줘. 머리가 크고 몸이 작은 귀여운 비율, 크고 반짝이는 눈, 살짝 분홍빛 볼, 부드러운 무광 점토 질감.', frame:'머리부터 신발까지 보이게 정면으로 서 있는 모습. 흰색 배경, 부드러운 스튜디오 조명.'},
+  emoji: {head:'이 사진 속 사람을 닮은 3D 아바타 이모지로 만들어줘. 크고 동그란 눈, 매끈하고 부드러운 피부 질감.', frame:'얼굴과 어깨까지만 보이게, 흰색 배경.'},
+  illust: {head:'이 사진 속 사람을 닮은 3D 일러스트 캐릭터로 만들어줘. 동그란 얼굴, 흰자가 보이는 크고 동그란 눈, 양 볼에 동그란 분홍 볼 터치, 작은 세모 코, 단순하고 귀여운 모양. 모자와 옷은 니트나 펠트처럼 오톨도톨한 질감.', frame:'상반신이 보이게 정면을 보는 모습. {bg} 단색 배경, 부드러운 조명.'}
+};
+const EXPR = [O('활짝 웃음','😁','활짝 웃는'), O('살짝 미소','🙂','살짝 미소 짓는'), O('장난꾸러기','😜','장난스러운')];
+const POSE = [O('브이','✌️','한 손으로 브이를 하고 있어'), O('엄지척','👍','엄지를 척 들고 있어'), O('손 흔들기','👋','손을 흔들고 있어'), O('생각하기','🤔','손으로 턱을 괴고 생각하고 있어'), O('힘내기','✊','주먹을 쥐고 힘을 내고 있어')];
+const OUTFIT = [O('사진 그대로','📷',''), O('후드티','🧥','편안한 후드티를 입고 있어.'), O('청재킷','👖','청재킷과 흰 티셔츠를 입고 있어.'), O('모자','🧢','모자를 쓰고 있어.'), O('털모자','🧶','털모자를 쓰고 있어.'), O('안경','👓','안경을 쓰고 있어.')];
+const BG = [O('노랑','🟨','노란색'), O('하늘색','🟦','하늘색'), O('분홍','🩷','분홍색'), O('민트','🟩','민트색')];
+const NO_LOGO = '옷에 로고나 글씨는 넣지 마.';
+const TO_FIGURE = '이 이모지 캐릭터를 머리부터 신발까지 보이는 3D 피규어로 만들어줘. 얼굴, 표정, 머리 모양은 그대로 두고, 머리가 크고 몸이 작은 귀여운 비율로. 정면으로 서 있는 모습, 흰색 배경. ' + NO_LOGO;
+const COMPARE = '이 캐릭터 옆에 같은 캐릭터가 작게 들어간 둥근 사진 카드를 세워줘. 흰색 배경, 제품 사진처럼.';
+const FIX1 = ['더 웃는 얼굴로 바꿔줘','머리 색을 갈색으로 바꿔줘','안경을 씌워줘','옷을 보라색 후드티로 바꿔줘','머리를 조금 더 크게, 몸은 더 작게 해줘','눈을 더 크고 반짝이게 해줘','옷의 로고와 글씨를 지워줘'];
+const FIX4 = ['첫 번째 사진의 캐릭터와 똑같이 다시 그려줘','캐릭터를 더 크게 그려줘','그림 속 글씨를 지워줘','배경을 더 밝게 해줘','캐릭터가 웃는 얼굴이면 좋겠어'];
+const PLACES = [O('에펠탑','🗼','Eiffel Tower'),O('스위스 알프스','🏔️','Swiss Alps'),O('제주도 바다','🌊','Jeju island sea'),O('벚꽃길','🌸','cherry blossom road'),O('하와이 해변','🏖️','Hawaii beach'),O('핀란드 눈 숲','🌲','Finland snow forest'),O('뉴욕 크리스마스','🎄','New York Christmas'),O('단풍 산','🍁','autumn mountain'),O('경복궁','🏯','Gyeongbokgung'),O('사막','🐪','desert'),O('놀이공원','🎡','amusement park'),O('밤하늘','🌌','night sky stars')];
+const MONTHS = [
+  ['새해·눈',['눈사람을 만드는','썰매를 타는','떡국을 먹는'],'눈 오는 날'],['설날·졸업',['떡국을 먹는','선물을 주는','사진을 찍는'],'눈 오는 날'],
+  ['입학·봄',['소풍을 가는','자전거를 타는','손을 흔드는'],'맑은 날'],['벚꽃',['벚꽃을 구경하는','소풍을 가는','사진을 찍는'],'벚꽃 피는 봄'],
+  ['어린이날',['선물을 주는','연을 날리는','자전거를 타는'],'맑은 날'],['초여름',['우산을 쓰고 걷는','아이스크림을 먹는','손을 흔드는'],'비 오는 날'],
+  ['장마·방학',['우산을 쓰고 걷는','수영하는','수박을 먹는'],'비 오는 날'],['바다·더위',['수영하는','수박을 먹는','아이스크림을 먹는'],'뜨거운 여름'],
+  ['독서·가을',['책을 읽는','소풍을 가는','자전거를 타는'],'단풍 든 가을'],['한글날·단풍',['단풍을 구경하는','책을 읽는','사진을 찍는'],'단풍 든 가을'],
+  ['낙엽',['단풍을 구경하는','사진을 찍는','책을 읽는'],'단풍 든 가을'],['크리스마스',['선물을 주는','눈사람을 만드는','썰매를 타는'],'반짝이는 밤']
+].map(([theme, rec, w], i) => ({label:(i+1)+'월', em:'', v:i+1, sub:theme, rec, w}));
+const ACTIONS = [O('눈사람','⛄','눈사람을 만드는'),O('썰매','🛷','썰매를 타는'),O('떡국','🥣','떡국을 먹는'),O('꽃구경','🌸','벚꽃을 구경하는'),O('소풍','🧺','소풍을 가는'),O('수영','🏊','수영하는'),O('수박','🍉','수박을 먹는'),O('우산','☂️','우산을 쓰고 걷는'),O('책 읽기','📚','책을 읽는'),O('단풍 구경','🍁','단풍을 구경하는'),O('연날리기','🪁','연을 날리는'),O('선물','🎁','선물을 주는'),O('사진 찍기','📸','사진을 찍는'),O('아이스크림','🍦','아이스크림을 먹는'),O('자전거','🚲','자전거를 타는'),O('손 흔들기','👋','손을 흔드는')];
+const WEATHER = [O('눈','❄️','눈 오는 날'),O('비','🌧️','비 오는 날'),O('맑음','☀️','맑은 날'),O('벚꽃 봄','🌸','벚꽃 피는 봄'),O('여름','🌞','뜨거운 여름'),O('가을','🍂','단풍 든 가을'),O('밤','🌙','반짝이는 밤')];
+const MOOD = [O('신나요','🤩','신나는'),O('행복해요','😊','행복한'),O('놀라요','😲','놀란'),O('편안해요','😌','편안한')];
+const VIDEO = [O('겨울','❄️','그림 속 캐릭터가 손을 흔들고, 눈이 천천히 내리는 영상으로 만들어줘.'),O('봄','🌸','벚꽃잎이 흩날리고 캐릭터가 활짝 웃는 영상으로 만들어줘.'),O('여름','🌊','파도가 치고 캐릭터가 물장구치는 영상으로 만들어줘.'),O('가을','🍂','낙엽이 떨어지고 캐릭터가 천천히 걷는 영상으로 만들어줘.'),O('축하','🎉','캐릭터가 신나게 점프하고 반짝이 가루가 흩날리는 영상으로 만들어줘.')];
+const VTAIL = ' 카메라는 천천히 가까워지고, 그림의 분위기와 캐릭터 모습은 그대로 유지해줘.';
+const RX = [['heart','❤️'],['smile','😄'],['best','👍'],['wow','😮']];
+
+/* ---------- 상태 ---------- */
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const st = {lesson: 0, level: store.get('cal_level') || 'seed', slow: true, checks: {}, picks: {}, board: {}, done4: {}, entries: [], sort: 'new', view: 'lesson'};
+const galleryUrl = () => { const base = CFG.siteUrl || (LIVE && /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '');
+  return base ? base.replace(/#.*$/, '') + '#gallery' : ''; };
+const tail = () => '첫 번째 사진의 캐릭터 얼굴, 머리 모양, 옷, 몸 비율, 질감을 그대로 유지해줘. 두 번째 사진의 장소를 배경으로 해줘. 그림 안에 글씨는 넣지 마. ' + CFG.ratio + ' 비율.';
+const styleName = () => (st.picks.char && st.picks.char.style === 2) ? '3D 일러스트 스타일' : '3D 피규어 스타일';
+
+/* ---------- 도우미 ---------- */
+function h(tag, p, ...kids){ const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(p || {})) { if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); }
+  for (const c of kids.flat(Infinity)) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e; }
+const RC = (el, ...k) => el.replaceChildren(...k.flat(4).filter(x => x != null && x !== false && x !== 0 && x !== ''));
+let tt; function toast(m){ const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
+async function copy(text){ let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch(e) {
+    const a = h('textarea', {style:'position:fixed;opacity:0'}); a.value = text; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch(e2) {} a.remove(); }
+  toast(ok ? '📋 복사됐어요! Ctrl + V로 붙여 넣어요' : '복사가 안 됐어요. 글씨를 직접 골라 복사해 주세요'); }
+function speak(text, node){ if (!('speechSynthesis' in window)) { toast('이 컴퓨터는 읽어주기를 쓸 수 없어요'); return; }
+  speechSynthesis.cancel(); document.querySelectorAll('.reading').forEach(n => n.classList.remove('reading'));
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = st.slow ? 0.8 : 1;
+  const v = speechSynthesis.getVoices().find(x => (x.lang || '').startsWith('ko')); if (v) u.voice = v;
+  if (node) { node.classList.add('reading'); u.onend = u.onerror = () => node.classList.remove('reading'); }
+  speechSynthesis.speak(u); }
+const readBtn = (text, node) => h('button', {class:'btn', onclick: () => speak(typeof text === 'function' ? text() : text, typeof node === 'function' ? node() : node)}, '🔊 읽어주기');
+function promptCard(title, text, note){ const box = h('div', {class:'pbox'}, text);
+  return h('div', {class:'card'}, h('h2', {class:'st'}, title), note && h('p', {class:'sub'}, note), box,
+    h('div', {class:'acts'}, h('button', {class:'btn btn-p btn-lg', onclick: () => copy(box.textContent)}, '📋 복사하기'), readBtn(() => box.textContent, box))); }
+function pickGrid(opts, cur, onPick, rec, small){
+  return h('div', {class:'picks' + (small ? ' sm' : '')}, opts.map((o, i) =>
+    h('button', {class:'pick', 'aria-pressed': String(i === cur), onclick: () => onPick(i)},
+      rec && rec(o) && h('span', {class:'star'}, '★ 추천'), o.em && h('span', {class:'em', 'aria-hidden':'true'}, o.em), o.label, o.sub && h('small', {}, o.sub)))); }
+
+/* 그림카드 조립기: groups = [{id,label,opts,show?,rec?,small?}] */
+function assembler({key, title, note, groups, build, after}){
+  const card = h('div', {class:'card'}); const p = st.picks[key] = st.picks[key] || {};
+  groups.forEach(g => { if (p[g.id] == null) p[g.id] = 0; });
+  const draw = () => {
+    const ctx = {}; groups.forEach(g => ctx[g.id] = g.opts[p[g.id]]);
+    const text = build(ctx); const box = h('div', {class:'pbox'}, text);
+    RC(card, h('h2', {class:'st'}, title), note && h('p', {class:'sub'}, note),
+      h('div', {class:'asm'}, h('div', {class:'pk'}, groups.filter(g => !g.show || g.show(ctx)).map((g, i) => [h('div', {class:'gl'}, (i + 1) + '. ' + g.label),
+        pickGrid(g.opts, p[g.id], j => { p[g.id] = j; draw(); }, g.rec && (o => g.rec(ctx, o)), g.small)])),
+      h('div', {class:'out'}, h('div', {class:'gl'}, '완성된 문장'), box,
+        h('div', {class:'acts'}, h('button', {class:'btn btn-p btn-lg', onclick: () => copy(text)}, '📋 복사하기'), readBtn(text, box), after && after(ctx, text)))));
+  };
+  draw(); return card; }
+
+/* ---------- 차시별 특별 영역 ---------- */
+const EXTRAS = {
+  charMaker(){
+    if (st.level === 'seed') return assembler({key:'char', title:'캐릭터 프롬프트 조립하기', note:'카드를 하나씩 누르면 문장이 완성돼요. 달력에는 피규어형을 추천해요.',
+      groups:[{id:'style', label:'어떤 스타일?', opts:STYLES}, {id:'expr', label:'어떤 표정?', opts:EXPR}, {id:'pose', label:'어떤 포즈?', opts:POSE},
+        {id:'outfit', label:'무엇을 입을까?', opts:OUTFIT}, {id:'bg', label:'배경색', opts:BG, show: c => c.style.v === 'illust', small:true}],
+      build: c => { const s = STYLE_TXT[c.style.v];
+        return [s.head, '사진 속 머리 모양, 머리 색, 안경을 그대로 살려줘.', c.expr.v + ' 표정으로 ' + c.pose.v + '.', c.outfit.v, s.frame.replace('{bg}', c.bg.v), NO_LOGO].filter(Boolean).join(' '); },
+      after: c => c.style.v === 'emoji' && h('button', {class:'btn btn-g', onclick: () => copy(TO_FIGURE)}, '🧸 다음: 피규어로 바꾸기 복사')});
+    const fill = s => [s.head, '사진 속 머리 모양, 머리 색, 안경을 그대로 살려줘.', s.frame.replace('{bg}', '[배경색]'), NO_LOGO].join(' ');
+    return [promptCard('🧸 피규어형 (기준 캐릭터)', fill(STYLE_TXT.figure), '달력에 쓸 전신 캐릭터예요. 표정·포즈·옷을 문장에 더해도 좋아요.'),
+      promptCard('😄 이모지형', fill(STYLE_TXT.emoji).replace('흰색 배경.', '한 손으로 [포즈]를 하고 있어. 흰색 배경.'), '[포즈]를 브이, 엄지척처럼 바꿔 써요.'),
+      promptCard('🎨 3D 일러스트형', fill(STYLE_TXT.illust), '[배경색]을 노란색, 하늘색처럼 바꿔 써요.'),
+      promptCard('이모지 → 피규어 바꾸기', TO_FIGURE), promptCard('전시용 비교 컷 (선택)', COMPARE)]; },
+  fix1(){ return fixCard(FIX1); }, fix4(){ return fixCard(FIX4); },
+  places(){ return h('div', {class:'card'}, h('h2', {class:'st'}, '장소 검색어 카드'), h('p', {class:'sub'}, '카드를 누르면 검색어가 복사돼요. 사진 사이트 검색 칸에 붙여 넣어요.'),
+    pickGrid(PLACES, -1, i => copy(PLACES[i].v))); },
+  builder(){
+    const after = (m, text) => h('button', {class:'btn btn-g btn-lg', onclick: () => { st.board[m] = text; drawBoard(); toast('📥 ' + m + '월에 넣었어요'); }}, '📥 이 달에 넣기');
+    if (st.level === 'seed') return assembler({key:'month', title:'달별 프롬프트 조립하기', note:'★ 표시는 그 달에 어울리는 카드예요.',
+      groups:[{id:'month', label:'몇 월?', opts:MONTHS, small:true}, {id:'act', label:'무엇을 하나요?', opts:ACTIONS, rec:(c, o) => c.month.rec.includes(o.v)},
+        {id:'w', label:'날씨·계절', opts:WEATHER, rec:(c, o) => c.month.w === o.v}, {id:'mood', label:'기분', opts:MOOD}],
+      build: c => '첫 번째 사진의 캐릭터가 두 번째 사진의 장소에서 ' + c.act.v + ' 모습. ' + c.w.v + ' 분위기, ' + c.mood.v + ' 표정. ' + styleName() + '.',
+      after: (c, text) => after(c.month.v, text)});
+    const f = st.picks.sprout3 = st.picks.sprout3 || {m:1, a:'', w:'', mo:''};
+    const out = h('textarea', {class:'in', 'aria-label':'완성된 프롬프트'});
+    const sync = () => { out.value = '첫 번째 사진의 캐릭터가 두 번째 사진의 장소에서 ' + (f.a || '[무엇을 하는]') + ' 모습. ' + (f.w || '[계절·날씨]') + ' 분위기, ' + (f.mo || '[기분]') + ' 표정. ' + styleName() + '.'; };
+    const inp = (k, label, ph) => h('div', {class:'fld'}, h('label', {}, label), (() => { const i = h('input', {class:'in', placeholder:ph}); i.value = f[k]; i.addEventListener('input', () => { f[k] = i.value.trim(); sync(); }); return i; })());
+    const sel = h('select', {class:'in', 'aria-label':'달'}, MONTHS.map(m => h('option', {value:m.v}, m.label + ' · ' + m.sub))); sel.value = f.m; sel.onchange = () => f.m = +sel.value;
+    sync();
+    return h('div', {class:'card'}, h('h2', {class:'st'}, '빈칸 채워 프롬프트 만들기'), h('p', {class:'sub'}, '빈칸을 채우면 아래 문장이 바뀌어요. 문장을 직접 고쳐도 돼요.'),
+      h('div', {class:'fld'}, h('label', {}, '몇 월?'), sel),
+      h('div', {class:'two'}, inp('a', '무엇을 하는 모습?', '예) 눈사람을 만드는'), inp('w', '계절·날씨', '예) 눈 오는 날'), inp('mo', '기분', '예) 신나는')),
+      h('div', {class:'gl'}, '완성된 문장'), out,
+      h('div', {class:'acts'}, h('button', {class:'btn btn-p btn-lg', onclick: () => copy(out.value)}, '📋 복사하기'), readBtn(() => out.value, out),
+        h('button', {class:'btn btn-g btn-lg', onclick: () => { st.board[f.m] = out.value; drawBoard(); toast('📥 ' + f.m + '월에 넣었어요'); }}, '📥 이 달에 넣기'))); },
+  board(){ return h('div', {class:'card', id:'board'}); },
+  months(){
+    const card = h('div', {class:'card'});
+    const draw = () => { const n = Object.values(st.done4).filter(Boolean).length;
+      RC(card, h('h2', {class:'st'}, '1월~12월 그림 체크'), h('p', {class:'sub'}, '복사 버튼은 3차시 프롬프트에 꼬리 문장을 붙여서 복사해요.'),
+        h('div', {class:'bar', role:'progressbar', 'aria-valuenow':n, 'aria-valuemax':12}, h('i', {style:'width:' + (n / 12 * 100) + '%'})), h('p', {class:'sub'}, n + ' / 12 완성'),
+        h('div', {class:'mgrid'}, MONTHS.map(m => h('div', {class:'mt' + (st.done4[m.v] ? ' done' : '')}, h('b', {}, m.label), h('span', {class:'badge ' + (st.board[m.v] ? 'b-mint' : 'b-fill')}, st.board[m.v] ? '프롬프트 있음' : m.sub),
+          h('button', {class:'btn btn-p', onclick: () => st.board[m.v] ? copy(st.board[m.v] + ' ' + tail()) : (copy(tail()), toast('메모장의 ' + m.label + ' 프롬프트를 먼저 붙이고, 꼬리 문장을 붙여요'))}, '📋 복사'),
+          h('button', {class:'btn', onclick: () => { st.done4[m.v] = !st.done4[m.v]; draw(); }}, st.done4[m.v] ? '✓ 완성!' : '했어요')))));
+    };
+    draw(); return card; },
+  tail(){ return promptCard('꼬리 문장', tail(), '메모장에서 프롬프트를 붙여 넣었다면, 바로 뒤에 이 문장을 붙여요. 캐릭터가 바뀌지 않게 해 줘요.'); },
+  titleMaker(){ const box = h('div', {class:'chips'}); const i = h('input', {class:'in', placeholder:'내 이름을 써요'});
+    const draw = () => { const n = i.value.trim() || '○○'; RC(box, ...[n + '의 2027 달력', n + '의 열두 달 여행', '2027 ' + n + ' 달력'].map(t => h('button', {class:'chip', onclick: () => copy(t)}, t))); };
+    i.addEventListener('input', draw); draw();
+    return h('div', {class:'card'}, h('h2', {class:'st'}, '표지 제목 만들기'), h('p', {class:'sub'}, '이름을 쓰고, 마음에 드는 제목을 눌러 복사해요.'), h('div', {class:'fld'}, i), box); },
+  video(){ return assembler({key:'video', title:'영상 프롬프트 고르기', note:'내 그림에 어울리는 움직임을 골라요.', groups:[{id:'v', label:'어떤 움직임?', opts:VIDEO}], build: c => c.v.v + VTAIL}); },
+  qr(){ return h('div', {class:'card'}, h('h2', {class:'st'}, 'QR 만들기'), h('p', {class:'sub'}, '드라이브 영상 링크를 붙여 넣고 만들기를 눌러요. QR 그림에서 마우스 오른쪽 버튼 → 이미지를 다른 이름으로 저장을 눌러요.'),
+    h('div', {class:'two'}, qrSlot(1), qrSlot(2))); },
+  galleryLink(){ const url = galleryUrl(); const box = h('div', {class:'qrbig'});
+    if (url && typeof QRCode !== 'undefined') { const t = h('div'); new QRCode(t, {text:url, width:320, height:320, correctLevel:QRCode.CorrectLevel.M}); const c = t.querySelector('canvas'); box.append(h('img', {alt:'전시회 QR', src: c ? c.toDataURL('image/png') : ''})); }
+    box.append(h('div', {}, h('p', {class:'sub'}, url ? '휴대폰이나 태블릿 카메라로 QR을 찍으면 전시회만 크게 볼 수 있어요.' : 'GitHub에 배포하고 config.js에 apiUrl을 넣으면 여기에 전시회 QR이 나와요.'),
+      h('div', {class:'acts'}, h('a', {class:'btn btn-p', href: url || '#gallery'}, '🖼️ 전시회 전용 화면'), url && h('button', {class:'btn', onclick: () => copy(url)}, '🔗 링크 복사'))));
+    return h('div', {class:'card'}, h('h2', {class:'st'}, '📱 휴대폰·태블릿으로 전시회 보기'), box); },
+  gallery(){ return galleryView(); }
+};
+function fixCard(list){ return h('div', {class:'card'}, h('h2', {class:'st'}, '고치기 카드'), h('p', {class:'sub'}, '누르면 복사돼요. Gemini에 붙여 넣으면 그림을 고쳐 줘요.'),
+  h('div', {class:'chips'}, list.map(t => h('button', {class:'chip', onclick: () => copy(t)}, t)))); }
+function drawBoard(){ const b = document.getElementById('board'); if (!b) return;
+  const all = () => MONTHS.filter(m => st.board[m.v]).map(m => m.label + ': ' + st.board[m.v]).join('\n\n');
+  RC(b, h('h2', {class:'st'}, '12개월 모아보기'), h('p', {class:'badge b-warn'}, '⚠ 새로고침하면 사라져요. 다 만들면 메모장에 저장해요'),
+    MONTHS.map(m => h('div', {class:'row'}, h('span', {class:'m'}, m.label), h('span', {class:'t' + (st.board[m.v] ? '' : ' empty')}, st.board[m.v] || '아직 비어 있어요 · ' + m.sub),
+      st.board[m.v] ? h('button', {class:'btn', onclick: () => copy(st.board[m.v])}, '📋') : h('span'))),
+    h('div', {class:'acts'}, h('button', {class:'btn btn-p btn-lg', onclick: () => { const t = all(); t ? copy(t) : toast('아직 넣은 프롬프트가 없어요'); }}, '📋 전체 복사'))); }
+function qrSlot(n){ const area = h('div', {class:'qr'}, h('span', {class:'sub'}, 'QR ' + n + '이 여기에 나와요')); const i = h('input', {class:'in', placeholder:'https://drive.google.com/...'});
+  const make = () => { const url = i.value.trim(); if (!/^https?:\/\//.test(url)) { toast('링크는 https:// 로 시작해야 해요'); return; }
+    if (typeof QRCode === 'undefined') { toast('QR 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요'); return; }
+    const tmp = h('div'); new QRCode(tmp, {text:url, width:360, height:360, correctLevel:QRCode.CorrectLevel.M});
+    const c = tmp.querySelector('canvas'); const img = h('img', {alt:'영상 QR ' + n, src: c ? c.toDataURL('image/png') : tmp.querySelector('img').src});
+    RC(area, img); toast('🔳 QR ' + n + '을 만들었어요'); };
+  return h('div', {}, h('div', {class:'fld'}, h('label', {}, '영상 ' + n + ' 링크'), i), h('div', {class:'acts', style:'margin:0 0 12px'}, h('button', {class:'btn btn-p', onclick:make}, '🔳 QR 만들기')), area); }
+
+/* ---------- 전시회 데이터 ---------- */
+const DKEY = 'cal2027_gallery_demo', RKEY = 'cal2027_reacted';
+const demo = {
+  load(){ const s = store.get(DKEY); if (Array.isArray(s)) return s;
+    const seed = [{id:'d1', time:Date.now() - 7200e3, name:'예시 학생', title:'예시) 눈사람과 떠나는 2027', intro:'스위스 알프스에서 눈사람을 만들었어요.', link:'https://www.canva.com/', image:'', emoji:'⛄', r:{heart:4, smile:2, best:3, wow:1}},
+      {id:'d2', time:Date.now() - 3600e3, name:'예시 학생 2', title:'예시) 벚꽃 여행 달력', intro:'4월에 벚꽃길에서 사진을 찍었어요.', link:'https://www.canva.com/', image:'', emoji:'🌸', r:{heart:2, smile:1, best:1, wow:0}}];
+    store.set(DKEY, seed); return seed; },
+  save(a){ store.set(DKEY, a); } };
+async function call(action, body){
+  const r = action === 'list' ? await fetch(CFG.apiUrl + '?action=list&t=' + Date.now())
+    : await fetch(CFG.apiUrl, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action}, body))});
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || '서버 오류'); return j.data; }
+const api = {
+  list: () => LIVE ? call('list') : Promise.resolve(demo.load()),
+  add: e => LIVE ? call('add', e) : Promise.resolve().then(() => { const a = demo.load(); const n = {id:'u' + Date.now(), time:Date.now(), name:e.name, title:e.title, intro:e.intro, link:e.link, image:e.imageData || '', emoji:'📅', r:{heart:0, smile:0, best:0, wow:0}}; a.push(n); demo.save(a); return n; }),
+  react: (id, k) => LIVE ? call('react', {id, type:k}) : Promise.resolve().then(() => { const a = demo.load(); const x = a.find(z => z.id === id); if (x) { x.r[k]++; demo.save(a); return x.r[k]; } })
+};
+function shrink(file){ return new Promise((ok, no) => { const fr = new FileReader(); fr.onerror = no; fr.onload = () => { const im = new Image(); im.onerror = no;
+  im.onload = () => { const s = Math.min(1, 900 / Math.max(im.width, im.height)); const c = h('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .82)); };
+  im.src = fr.result; }; fr.readAsDataURL(file); }); }
+const reacted = () => new Set(store.get(RKEY) || []);
+function doReact(e, k, btn){ const set = reacted(); const key = e.id + ':' + k;
+  if (set.has(key)) { toast('이미 눌렀어요'); return; }
+  set.add(key); store.set(RKEY, [...set]); e.r[k] = (e.r[k] || 0) + 1; btn.classList.add('on'); btn.lastChild.textContent = e.r[k];
+  api.react(e.id, k).catch(() => toast('반응을 저장하지 못했어요')); }
+const rxBar = e => { const set = reacted(); return h('div', {class:'rx'}, RX.map(([k, em]) => { const b = h('button', {class: set.has(e.id + ':' + k) ? 'on' : '', 'aria-label': em + ' 반응'}, em, h('span', {}, String(e.r[k] || 0))); b.onclick = () => doReact(e, k, b); return b; })); };
+const cover = (e, onclick) => h('button', {class:'cov', onclick, 'aria-label': e.title + ' 크게 보기'}, e.image ? h('img', {src:e.image, alt:'', loading:'lazy', decoding:'async'}) : (e.emoji || '📅'));
+const sorted = () => [...st.entries].sort((a, b) => st.sort === 'heart' ? (b.r.heart || 0) - (a.r.heart || 0) : b.time - a.time);
+
+function galleryView(){
+  const listCard = h('div', {class:'card'}); const grid = h('div', {class:'gal'});
+  const drawList = () => { const list = sorted();
+    RC(grid, ...(list.length ? list.map((e, i) => h('article', {class:'art'}, cover(e, () => openShow(i)),
+      h('div', {class:'bd'}, h('h3', {}, e.title), h('span', {class:'badge b-fill', style:'align-self:flex-start'}, e.name), e.intro && h('p', {}, e.intro),
+        h('a', {class:'btn btn-g', href:e.link, target:'_blank', rel:'noopener', style:'align-self:flex-start;margin:6px 0'}, '📅 달력 보기'), rxBar(e))))
+      : [h('p', {class:'sub'}, '아직 올라온 달력이 없어요. 첫 번째로 올려 보세요!')])); };
+  const seg = h('div', {class:'seg'}, [['new', '최신순'], ['heart', '❤️ 많은 순']].map(([k, l]) => h('button', {'aria-pressed': String(st.sort === k), onclick: () => { st.sort = k; seg.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', String(j === (k === 'new' ? 0 : 1)))); drawList(); }}, l)));
+  listCard.append(h('div', {class:'ghead'}, h('h2', {class:'st', style:'margin:0'}, '🖼️ 우리 반 달력 전시회'), h('div', {class:'tools'}, seg, h('button', {class:'btn btn-p', onclick: () => st.entries.length && openShow(0)}, '▶ 크게 보기'))),
+    !LIVE && h('p', {class:'badge b-warn', style:'margin:0 0 12px'}, '미리보기 모드: config.js에 apiUrl을 넣기 전에는 이 브라우저에만 저장돼요'), grid);
+  api.list().then(a => { st.entries = a || []; drawList(); }).catch(() => RC(grid, h('p', {class:'sub'}, '전시 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.')));
+
+  const f = {name: h('input', {class:'in', maxlength:20, placeholder:'예) 김청암'}), title: h('input', {class:'in', maxlength:40, placeholder:'예) 김청암의 2027 달력'}),
+    intro: h('input', {class:'in', maxlength:80, placeholder:'예) 스위스에서 눈사람을 만들었어요'}), link: h('input', {class:'in', placeholder:'https://www.canva.com/design/...'}),
+    file: h('input', {type:'file', accept:'image/png,image/jpeg', class:'in', style:'padding:10px 16px'})};
+  const send = h('button', {class:'btn btn-p btn-lg', type:'submit'}, '🚀 전시회에 올리기');
+  const form = h('form', {class:'card'}, h('h2', {class:'st'}, '내 달력 올리기'), h('p', {class:'sub'}, 'Canva에서 복사한 공개 보기 링크와 표지 그림을 올려요.'),
+    h('div', {class:'two'}, h('div', {class:'fld'}, h('label', {}, '이름 (또는 별명)'), f.name), h('div', {class:'fld'}, h('label', {}, '달력 제목'), f.title)),
+    h('div', {class:'fld'}, h('label', {}, '한 줄 소개'), f.intro), h('div', {class:'fld'}, h('label', {}, 'Canva 공개 보기 링크'), f.link),
+    h('div', {class:'fld'}, h('label', {}, '표지 그림 (PNG·JPG)'), f.file), send);
+  form.addEventListener('submit', async ev => { ev.preventDefault();
+    const v = {name:f.name.value.trim(), title:f.title.value.trim(), intro:f.intro.value.trim(), link:f.link.value.trim()};
+    if (!v.name || !v.title) { toast('이름과 제목을 써 주세요'); return; }
+    if (!/^https:\/\/(www\.)?canva\.(com|link)\//.test(v.link)) { toast('Canva 공유 링크를 다시 확인해 주세요'); f.link.focus(); return; }
+    send.disabled = true; send.textContent = '올리는 중…';
+    try { if (f.file.files[0]) v.imageData = await shrink(f.file.files[0]);
+      const n = await api.add(v); st.entries.push(n); drawList(); form.reset(); toast('🎉 전시회에 올라갔어요!'); }
+    catch (e) { toast('올리지 못했어요. 다시 해 주세요'); }
+    finally { send.disabled = false; send.textContent = '🚀 전시회에 올리기'; } });
+  if (st.view === 'gallery') { form.classList.remove('card'); return [listCard, h('details', {class:'card gform'}, h('summary', {}, '📤 내 달력 올리기', h('span', {class:'badge b-fill'}, '열기')), form)]; }
+  return [form, listCard]; }
+
+let si = 0; const show = document.getElementById('show');
+function openShow(i){ si = i; drawShow(); show.classList.add('open'); show.querySelector('.close').focus(); }
+function drawShow(){ const list = sorted(); const e = list[si]; if (!e) return;
+  RC(show, h('div', {class:'box'}, cover(e, null), h('div', {class:'bd'}, h('span', {class:'badge b-mint', style:'align-self:flex-start'}, (si + 1) + ' / ' + list.length),
+    h('h3', {}, e.title), h('span', {class:'sub', style:'margin:0'}, e.name + (e.intro ? ' · ' + e.intro : '')), rxBar(e),
+    h('div', {class:'nv'}, h('button', {class:'btn btn-lg', onclick: () => { si = (si - 1 + list.length) % list.length; drawShow(); }}, '◀ 이전'),
+      h('button', {class:'btn btn-lg close', onclick: closeShow}, '✕ 닫기'), h('button', {class:'btn btn-p btn-lg', onclick: () => { si = (si + 1) % list.length; drawShow(); }}, '다음 ▶'))))); }
+function closeShow(){ show.classList.remove('open'); }
+let tx0 = null; show.addEventListener('touchstart', e => { tx0 = e.touches[0].clientX; }, {passive:true});
+show.addEventListener('touchend', e => { if (tx0 == null) return; const dx = e.changedTouches[0].clientX - tx0; tx0 = null; const n = sorted().length;
+  if (Math.abs(dx) > 50 && n) { si = (si + (dx < 0 ? 1 : -1) + n) % n; drawShow(); } });
+document.addEventListener('keydown', e => { if (show.classList.contains('open') || st.view !== 'lesson') return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[1-7]$/.test(e.key)) { goLesson(+e.key - 1); } });
+document.addEventListener('keydown', e => { if (!show.classList.contains('open')) return; const n = sorted().length;
+  if (e.key === 'Escape') closeShow(); else if (e.key === 'ArrowRight') { si = (si + 1) % n; drawShow(); } else if (e.key === 'ArrowLeft') { si = (si - 1 + n) % n; drawShow(); } });
+
+/* ---------- 화면 그리기 ---------- */
+const checks = i => st.checks[i] = st.checks[i] || [];
+const isDone = i => LESSONS[i].steps.every((_, j) => checks(i)[j]);
+function goLesson(i){ st.lesson = i; st.view = 'lesson'; try { history.replaceState(null, '', '#lesson-' + (i + 1)); } catch(e) {} render(); window.scrollTo(0, 0); }
+function renderTabs(){ RC(document.getElementById('tabs'), ...LESSONS.map((L, i) =>
+  h('button', {class:'tab', role:'tab', 'aria-selected': String(i === st.lesson), onclick: () => goLesson(i)},
+    h('span', {class:'n'}, i + 1), L.short, isDone(i) && h('span', {class:'ok'}, '✓')))); }
+function renderSide(){ const L = LESSONS[st.lesson]; const n = checks(st.lesson).filter(Boolean).length; const T = L.steps.length;
+  const links = L.links.map(k => { const [label, u] = LINKS[k]; const url = typeof u === 'function' ? u() : u;
+    return url ? h('a', {class:'btn', href:url, target:'_blank', rel:'noopener'}, label) : h('span', {class:'btn', 'aria-disabled':'true', style:'opacity:.5'}, label + ' (준비 중)'); });
+  RC(document.getElementById('side'), 
+    h('div', {class:'card'}, h('div', {class:'st', style:'font-size:18px'}, '오늘 할 일'), h('div', {class:'bar'}, h('i', {style:'width:' + (n / T * 100) + '%'})), h('div', {class:'sub', style:'margin:0'}, n + ' / ' + T + ' 단계 했어요')),
+    links.length && h('div', {class:'card links'}, h('div', {class:'st', style:'font-size:18px'}, '바로가기'), links),
+    h('div', {class:'card help'}, h('span', {class:'badge b-prem'}, '도움말'), h('p', {class:'sub', style:'margin:8px 0 0'}, '🔊 버튼을 누르면 글을 읽어줘요. 키보드 숫자 1~7을 누르면 차시가 바뀌어요. 체크 표시는 새로고침하면 지워져요.'))); }
+function render(){ if ('speechSynthesis' in window) speechSynthesis.cancel();
+  const gm = st.view === 'gallery'; document.body.classList.toggle('gmode', gm);
+  document.getElementById('bTitle').textContent = gm ? '우리 반 2027 달력 전시회' : '나만의 AI 달력 만들기';
+  document.getElementById('bSub').textContent = gm ? '친구 달력을 보고 반응을 눌러 주세요' : '차시를 고르고, 순서대로 따라 해요';
+  const back = document.getElementById('backBtn'); back.hidden = !gm;
+  if (gm) { back.href = '#lesson-7'; RC(document.getElementById('feed'), galleryView()); return; }
+  const i = st.lesson, L = LESSONS[i], feed = document.getElementById('feed'); const sprout = st.level === 'sprout';
+  const g1 = h('h1', {}, L.goal);
+  const items = [h('div', {class:'card goal'}, h('div', {class:'tools'}, h('span', {class:'badge b-mint'}, (i + 1) + '차시'), h('span', {class:'badge b-fill'}, L.title), isDone(i) && h('span', {class:'badge b-mint'}, '✓ 완료')), g1, readBtn(L.goal, g1))];
+  if (L.links.length && window.matchMedia('(max-width:860px)').matches) items.push(h('div', {class:'card'}, h('div', {class:'acts', style:'margin:0'}, L.links.map(k => { const [label, u] = LINKS[k]; const url = typeof u === 'function' ? u() : u; return url && h('a', {class:'btn', href:url, target:'_blank', rel:'noopener'}, label); }))));
+  L.steps.forEach((s, j) => { const done = !!checks(i)[j]; const tx = h('div', {class:'tx'}, s.t); const speakText = s.t + (s.tip ? ' ' + s.tip : '');
+    items.push(h('div', {class:'card step' + (done ? ' done' : '')}, h('div', {class:'num'}, done ? '✓' : j + 1), h('div', {}, tx, s.tip && h('div', {class:'tip'}, '💡 ' + s.tip),
+      h('div', {class:'foot'}, readBtn(speakText, tx), h('button', {class:'btn btn-g chk', 'aria-pressed': String(done), onclick: () => { checks(i)[j] = !done; if (!done && isDone(i)) toast('🎉 ' + (i + 1) + '차시를 다 했어요!'); render(); }}, done ? '✓ 했어요' : '했어요'))))); });
+  if (isDone(i)) items.push(h('div', {class:'card done-card'}, h('span', {style:'font-size:36px'}, '🎉'), (i + 1) + '차시 끝! 정말 잘했어요.'));
+  L.extras.forEach(x => items.push(EXTRAS[x]()));
+  RC(feed, ...items.flat().filter(Boolean)); drawBoard(); renderTabs(); renderSide(); }
+
+/* ---------- 시작 ---------- */
+document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { st.level = b.dataset.level; store.set('cal_level', st.level); syncLevel(); render(); });
+const syncLevel = () => document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === st.level)));
+const spd = document.getElementById('speedBtn'); spd.onclick = () => { st.slow = !st.slow; spd.textContent = st.slow ? '🔊 느리게' : '🔊 보통'; toast(st.slow ? '천천히 읽어줄게요' : '보통 빠르기로 읽어줄게요'); };
+const route = () => { const hs = /[?&]view=gallery/.test(location.search) && !location.hash ? '#gallery' : location.hash; const m = /^#lesson-([1-7])$/.exec(hs);
+  if (hs === '#gallery') st.view = 'gallery'; else if (m) { st.view = 'lesson'; st.lesson = +m[1] - 1; } };
+route(); window.addEventListener('hashchange', () => { route(); render(); window.scrollTo(0, 0); });
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+syncLevel(); render();
+}
+</script>
+</body>
+</html>
