@@ -44,6 +44,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 .seg button{border:0;background:transparent;border-radius:var(--rf);min-height:40px;padding:0 16px;font-weight:700;font-size:16px;color:var(--body)}
 .seg button[aria-pressed=true]{background:var(--primary);color:#fff}
 .strip{max-width:1360px;margin:0 auto;padding:0 16px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}
+.tab-adv{border-style:dashed!important;border-color:var(--primary)!important}
 .tab{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--rf);border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:16px}
 .tab .n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--canvas);font-size:14px}
 .tab[aria-selected=true]{background:var(--primary);border-color:var(--primary);color:#fff}
@@ -193,22 +194,32 @@ const LESSONS = [
     S('그 달 프롬프트와 아래 꼬리 문장을 붙여 넣어요.'),
     S('그림을 내려받아 07월처럼 이름을 바꾸고, 드라이브 저장소에 올려요.'),
     S('12월까지 똑같이 해요.','다 만들면 드라이브에 12장이 있는지 확인해요.')]},
-  {short:'폴더·업로드', title:'폴더 만들고 그림 모으기', goal:'구글 드라이브에 내 폴더를 만들고 그림 12장을 모아요.', links:['drive','gemini'], extras:['advIntro','video','qr'], steps:[
+  {short:'폴더·업로드', title:'폴더 만들고 그림 모으기', goal:'구글 드라이브에 내 폴더를 만들고 그림 12장을 모아요.', links:['drive'], extras:['advIntro'], steps:[
     S('구글 드라이브를 열어요.','학교(cberi) 구글 계정으로 로그인해요.'),
     S('새로 만들기 → 폴더를 눌러 내이름_달력 폴더를 만들어요.','예) 김청암_달력'),
     S('내 그림 12장과 내캐릭터 그림을 내 폴더에 모아요.','저장소에 올린 그림을 내 폴더로 옮기거나, 컴퓨터에 있는 그림을 업로드해요.'),
     S('01월부터 12월까지 이름과 순서가 맞는지 확인해요.'),
     S('빠진 달이 있으면 3·4차시 탭에서 다시 만들어요.'),
-    S('다 끝났으면 아래 심화 활동에 도전해요.','움직이는 영상과 QR을 만들어 달력에 붙일 수 있어요.')]},
+    S('다 끝났으면 친구를 도와주거나 심화 탭에 도전해요.','새싹 단계를 누르면 🚀 심화 탭이 나와요. 영상과 QR을 만들어 달력에 붙일 수 있어요.')]},
   {short:'달력·전시회', title:'Canva로 달력 만들고 전시하기', goal:'Canva 템플릿으로 달력을 완성하고, 친구들과 전시회를 열어요.', links:['template','drive','canva'], extras:['titleMaker','galleryLink','gallery'], steps:[
     S('패들렛의 2027 달력 양식을 열고 템플릿 사용을 눌러요.','사본이 만들어지면 내 달력이 돼요.'),
     S('업로드 메뉴에서 내 폴더의 그림 12장을 올려요.','Ctrl 키를 누른 채 여러 장을 골라 한 번에 올릴 수 있어요.'),
     S('달마다 양 그림을 지우고, 같은 자리에 내 그림을 넣어요.','그림 모서리를 끌어 양 그림과 비슷한 크기로 맞춰요.'),
     S('표지의 양 그림을 내 캐릭터로 바꾸고, 내 이름과 나의 각오를 써요.','아래 각오 카드를 눌러 복사할 수 있어요.'),
-    S('(심화) 5차시에 만든 QR이 있으면 그 달 페이지에 붙여요.','없으면 이 단계는 넘어가요.'),
+    S('(심화) 심화 탭에서 만든 QR이 있으면 그 달 페이지에 붙여요.','없으면 이 단계는 넘어가요.'),
     S('공유 → 공개 보기 링크를 복사해서 아래 전시회에 올려요.'),
-    S('친구 달력을 보고 반응 버튼을 눌러요.')]}
+    S('친구 달력을 보고 반응 버튼을 눌러요.')]},
+  {short:'🚀 심화', adv:true, title:'심화: 움직이는 영상 만들고 QR 붙이기', goal:'마음에 드는 달 그림으로 영상을 만들고, QR로 달력에 붙여요.', links:['gemini','drive','canva'], extras:['video','qr'], steps:[
+    S('Gemini를 열고 영상 만들기(Veo)를 골라요.','학교(cberi) 구글 계정으로 로그인해요.'),
+    S('마음에 드는 달 그림 1장을 올려요.','내 폴더에 있는 01월~12월 그림 중에서 골라요.'),
+    S('아래 영상 프롬프트를 골라 복사해서 붙여 넣어요.'),
+    S('영상을 내려받아 내 폴더에 저장해요.','예) 12월_영상'),
+    S('구글 드라이브에 영상을 올리고, 공유를 링크가 있는 모든 사용자로 바꿔요.','이렇게 해야 가족과 친구도 영상을 볼 수 있어요.'),
+    S('링크를 복사해 아래 QR 만들기에 붙이고, QR 그림을 저장해요.','QR 그림에서 마우스 오른쪽 → 이미지를 다른 이름으로 저장'),
+    S('Canva 달력의 그 달 페이지 빈 곳에 QR을 작게 붙여요.','영상 2개까지 만들 수 있어요.')]}
 ];
+const MAIN = LESSONS.filter(L => !L.adv).length;
+const visible = i => !LESSONS[i].adv || st.level === 'sprout';
 
 const O = (label, em, v, sub) => ({label, em, v: v ?? label, sub});
 const ANIMAL_GROUPS = [
@@ -393,8 +404,9 @@ const EXTRAS = {
     const list = ['매일 웃으며 지내기','건강하게 지내기','운동 열심히 하기','친구와 사이좋게 지내기','책 많이 읽기','새로운 것 배우기','가족을 많이 돕기','하루에 한 번 칭찬하기'];
     RC(box, ...list.map(t => h('button', {class:'chip', onclick: () => copy(t)}, t)));
     return h('div', {class:'card'}, h('h2', {class:'st'}, '나의 각오 고르기'), h('p', {class:'sub'}, '표지의 나의 각오 자리에 쓸 문장이에요. 누르면 복사돼요. 내 생각으로 써도 좋아요.'), box); },
-  advIntro(){ return h('div', {class:'card', style:'border:2px dashed var(--primary)'}, h('span', {class:'badge b-prem'}, '🚀 심화 활동'), h('h2', {class:'st', style:'margin-top:8px'}, '일찍 끝난 친구: 움직이는 달력 만들기'),
-    h('p', {class:'sub'}, '① 마음에 드는 달 그림으로 Gemini 영상을 만들어요. ② 영상을 드라이브에 올리고 링크가 있는 모든 사용자로 공유해요. ③ 아래 QR 만들기에 링크를 넣어 QR을 저장해요. QR은 6차시에 그 달 페이지에 붙여요.')); },
+  advIntro(){ if (st.level !== 'sprout') return null;
+    return h('div', {class:'card', style:'border:2px dashed var(--primary)'}, h('span', {class:'badge b-prem'}, '🚀 심화 활동'), h('h2', {class:'st', style:'margin-top:8px'}, '일찍 끝난 친구: 움직이는 달력 만들기'),
+    h('p', {class:'sub'}, '마음에 드는 달 그림으로 영상을 만들고, QR로 달력에 붙여요.'), h('div', {class:'acts'}, h('a', {class:'btn btn-p btn-lg', href:'#lesson-' + LESSONS.length}, '🚀 심화 탭으로 가기'))); },
   video(){ return assembler({key:'video', title:'영상 프롬프트 고르기', note:'내 그림에 어울리는 움직임을 골라요.', groups:[{id:'v', label:'어떤 움직임?', opts:VIDEO}], build: c => c.v.v + VTAIL}); },
   qr(){ return h('div', {class:'card'}, h('h2', {class:'st'}, 'QR 만들기'), h('p', {class:'sub'}, '드라이브 영상 링크를 붙여 넣고 만들기를 눌러요. QR 그림에서 마우스 오른쪽 버튼 → 이미지를 다른 이름으로 저장을 눌러요.'),
     h('div', {class:'two'}, qrSlot(1), qrSlot(2))); },
@@ -496,7 +508,7 @@ show.addEventListener('touchend', e => { if (tx0 == null) return; const dx = e.c
   if (Math.abs(dx) > 50 && n) { si = (si + (dx < 0 ? 1 : -1) + n) % n; drawShow(); } });
 document.addEventListener('keydown', e => { if (show.classList.contains('open') || st.view !== 'lesson') return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (new RegExp('^[1-' + LESSONS.length + ']$').test(e.key)) { goLesson(+e.key - 1); } });
+  if (new RegExp('^[1-' + MAIN + ']$').test(e.key)) { goLesson(+e.key - 1); } });
 document.addEventListener('keydown', e => { if (!show.classList.contains('open')) return; const n = sorted().length;
   if (e.key === 'Escape') closeShow(); else if (e.key === 'ArrowRight') { si = (si + 1) % n; drawShow(); } else if (e.key === 'ArrowLeft') { si = (si - 1 + n) % n; drawShow(); } });
 
@@ -504,9 +516,9 @@ document.addEventListener('keydown', e => { if (!show.classList.contains('open')
 const checks = i => st.checks[i] = st.checks[i] || [];
 const isDone = i => LESSONS[i].steps.every((_, j) => checks(i)[j]);
 function goLesson(i){ st.lesson = i; st.view = 'lesson'; try { history.replaceState(null, '', '#lesson-' + (i + 1)); } catch(e) {} render(); window.scrollTo(0, 0); }
-function renderTabs(){ RC(document.getElementById('tabs'), ...LESSONS.map((L, i) =>
-  h('button', {class:'tab', role:'tab', 'aria-selected': String(i === st.lesson), onclick: () => goLesson(i)},
-    h('span', {class:'n'}, i + 1), L.short, isDone(i) && h('span', {class:'ok'}, '✓')))); }
+function renderTabs(){ RC(document.getElementById('tabs'), ...LESSONS.map((L, i) => visible(i) &&
+  h('button', {class:'tab' + (L.adv ? ' tab-adv' : ''), role:'tab', 'aria-selected': String(i === st.lesson), onclick: () => goLesson(i)},
+    !L.adv && h('span', {class:'n'}, i + 1), L.short, isDone(i) && h('span', {class:'ok'}, '✓')))); }
 function renderSide(){ const L = LESSONS[st.lesson]; const n = checks(st.lesson).filter(Boolean).length; const T = L.steps.length;
   const links = L.links.map(k => { const [label, u] = LINKS[k]; const url = typeof u === 'function' ? u() : u;
     return url ? h('a', {class:'btn', href:url, target:'_blank', rel:'noopener'}, label) : h('span', {class:'btn', 'aria-disabled':'true', style:'opacity:.5'}, label + ' (준비 중)'); });
@@ -519,15 +531,16 @@ function render(){ if ('speechSynthesis' in window) speechSynthesis.cancel();
   document.getElementById('bTitle').textContent = gm ? '우리 반 2027 달력 전시회' : '나만의 AI 달력 만들기';
   document.getElementById('bSub').textContent = gm ? '친구 달력을 보고 반응을 눌러 주세요' : '차시를 고르고, 순서대로 따라 해요';
   const back = document.getElementById('backBtn'); back.hidden = !gm;
-  if (gm) { back.href = '#lesson-' + LESSONS.length; RC(document.getElementById('feed'), galleryView()); return; }
+  if (gm) { back.href = '#lesson-' + MAIN; RC(document.getElementById('feed'), galleryView()); return; }
+  if (!visible(st.lesson)) st.lesson = MAIN - 1;
   const i = st.lesson, L = LESSONS[i], feed = document.getElementById('feed'); const sprout = st.level === 'sprout';
   const g1 = h('h1', {}, L.goal);
-  const items = [h('div', {class:'card goal'}, h('div', {class:'tools'}, h('span', {class:'badge b-mint'}, (i + 1) + '차시'), h('span', {class:'badge b-fill'}, L.title), isDone(i) && h('span', {class:'badge b-mint'}, '✓ 완료')), g1, readBtn(L.goal, g1))];
+  const items = [h('div', {class:'card goal'}, h('div', {class:'tools'}, h('span', {class:'badge b-mint'}, (LESSONS[i].adv ? '심화 활동' : (i + 1) + '차시')), h('span', {class:'badge b-fill'}, L.title), isDone(i) && h('span', {class:'badge b-mint'}, '✓ 완료')), g1, readBtn(L.goal, g1))];
   if (L.links.length && window.matchMedia('(max-width:860px)').matches) items.push(h('div', {class:'card'}, h('div', {class:'acts', style:'margin:0'}, L.links.map(k => { const [label, u] = LINKS[k]; const url = typeof u === 'function' ? u() : u; return url && h('a', {class:'btn', href:url, target:'_blank', rel:'noopener'}, label); }))));
   L.steps.forEach((s, j) => { const done = !!checks(i)[j]; const tx = h('div', {class:'tx'}, s.t); const speakText = s.t + (s.tip ? ' ' + s.tip : '');
     items.push(h('div', {class:'card step' + (done ? ' done' : '')}, h('div', {class:'num'}, done ? '✓' : j + 1), h('div', {}, tx, s.tip && h('div', {class:'tip'}, '💡 ' + s.tip),
-      h('div', {class:'foot'}, readBtn(speakText, tx), h('button', {class:'btn btn-g chk', 'aria-pressed': String(done), onclick: () => { checks(i)[j] = !done; if (!done && isDone(i)) toast('🎉 ' + (i + 1) + '차시를 다 했어요!'); render(); }}, done ? '✓ 했어요' : '했어요'))))); });
-  if (isDone(i)) items.push(h('div', {class:'card done-card'}, h('span', {style:'font-size:36px'}, '🎉'), (i + 1) + '차시 끝! 정말 잘했어요.'));
+      h('div', {class:'foot'}, readBtn(speakText, tx), h('button', {class:'btn btn-g chk', 'aria-pressed': String(done), onclick: () => { checks(i)[j] = !done; if (!done && isDone(i)) toast('🎉 ' + (LESSONS[i].adv ? '심화 활동을' : (i + 1) + '차시를')+' 다 했어요!'); render(); }}, done ? '✓ 했어요' : '했어요'))))); });
+  if (isDone(i)) items.push(h('div', {class:'card done-card'}, h('span', {style:'font-size:36px'}, '🎉'), (LESSONS[i].adv ? '심화 활동' : (i + 1) + '차시')+' 끝! 정말 잘했어요.'));
   L.extras.forEach(x => items.push(EXTRAS[x]()));
   RC(feed, ...items.flat().filter(Boolean)); drawBoard(); renderTabs(); renderSide(); }
 
