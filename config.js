@@ -3,12 +3,16 @@
 window.APP_CONFIG = {
   // Apps Script 웹 앱 주소 (https://script.google.com/macros/s/.../exec)
   // 비워 두면 전시회가 '미리보기 모드'로 동작해요(그 브라우저에만 저장).
-  apiUrl: '',
+  apiUrl: 'https://script.google.com/macros/s/AKfycbydkmXXMulmTiFXQp2V8m1zd8qoTNRIvDLp3sIHAv-3VAdMA8Y5IO2nKYL_BtHICFYW/exec',
+
+  // 2차시 Canva 학습지(월별 프롬프트 작성) 템플릿 링크 (2~4차시 바로가기 버튼)
+  // Canva 학습지 → 공유 → '템플릿 링크'를 복사해 넣으면 학생이 누를 때마다 사본이 만들어져요.
+  worksheetUrl: '',
 
   // 선생님 Canva 달력 템플릿 링크 (5차시 바로가기 버튼)
-  canvaTemplateUrl: 'https://script.google.com/macros/s/AKfycbydkmXXMulmTiFXQp2V8m1zd8qoTNRIvDLp3sIHAv-3VAdMA8Y5IO2nKYL_BtHICFYW/exec',
+  canvaTemplateUrl: '',
 
-  // 달력 이미지 비율 (4차시 꼬리 문장에 들어가요) 예: '가로 4:3', '세로 3:4'
+  // 달력 이미지 비율 (3·4차시 꼬리 문장에 들어가요) 예: '가로 4:3', '세로 3:4'
   ratio: '가로 4:3',
 
   // 사이트 주소 (비워 두면 자동). 전시회 QR에 쓰여요.

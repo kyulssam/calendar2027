@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027 나만의 AI 달력</title>
-<meta name="claude:search" content="학생이 생성형 AI로 2027년 달력을 만드는 7차시 수업을 차시별 탭으로 따라 하는 수업 안내 웹앱입니다. 단계 카드, 그림카드로 조립하는 프롬프트, 복사·읽어주기 버튼, QR 만들기, 반응 버튼이 있는 온라인 전시회가 있습니다. 흰 카드가 회색 바탕 위에 쌓이고 초록 알약 버튼을 쓰는 밝은 피드형 화면입니다.">
+<meta name="claude:search" content="학생이 생성형 AI로 2027년 달력을 만드는 6차시 수업을 차시별 탭으로 따라 하는 수업 안내 웹앱입니다. 단계 카드, 그림카드로 조립하는 프롬프트, 복사·읽어주기 버튼, QR 만들기, 반응 버튼이 있는 온라인 전시회가 있습니다. 흰 카드가 회색 바탕 위에 쌓이고 초록 알약 버튼을 쓰는 밝은 피드형 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* VOICE: 친절한 수업 도우미 — 짧은 문장, 큰 글씨, 한 번에 한 가지
@@ -37,7 +37,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 .nav{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .nav-in{max-width:1360px;margin:0 auto;padding:12px 16px 10px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:46px;height:46px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
+.logo{min-width:46px;height:46px;padding:0 12px;border-radius:23px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
 .brand b{display:block;font-size:20px;line-height:1.2}.brand small{color:var(--body);font-size:14px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--rf);padding:3px;background:var(--surface)}
@@ -52,7 +52,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
 </style>
 <header class="nav">
   <div class="nav-in">
-    <div class="brand"><span class="logo">27</span><div><b id="bTitle">나만의 AI 달력 만들기</b><small id="bSub">차시를 고르고, 순서대로 따라 해요</small></div></div>
+    <div class="brand"><span class="logo">2027</span><div><b id="bTitle">나만의 AI 달력 만들기</b><small id="bSub">차시를 고르고, 순서대로 따라 해요</small></div></div>
     <div class="tools" id="navTools">
       <a class="btn btn-g" id="backBtn" hidden>← 수업 화면</a>
       <div class="seg" role="group" aria-label="수준 고르기"><button data-level="seed">🌱 씨앗</button><button data-level="sprout">🌿 새싹</button></div>
@@ -132,7 +132,7 @@ textarea.in{border-radius:var(--rm);min-height:120px;resize:vertical;line-height
 .gform summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
 .gform summary::-webkit-details-marker{display:none}.gform[open] summary{margin-bottom:12px}
 .qrbig{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.qrbig img{width:160px;height:160px;background:#fff;padding:8px;border-radius:var(--rm);border:1px solid var(--line)}
-@media(max-width:600px){.nav-in{padding:10px 12px 8px}.brand b{font-size:17px}.brand small{display:none}.logo{width:40px;height:40px}.shell{padding:12px}
+@media(max-width:600px){.nav-in{padding:10px 12px 8px}.brand b{font-size:17px}.brand small{display:none}.logo{height:40px;padding:0 10px;font-size:16px}.shell{padding:12px}
   .gal,.gmode .gal{grid-template-columns:minmax(0,1fr);gap:12px}.card{padding:16px}.ghead .tools{width:100%}.ghead .tools>*{flex:1}
   .st{font-size:20px}}
 @media(min-width:601px) and (max-width:900px){.gal,.gmode .gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -153,7 +153,7 @@ textarea.in{border-radius:var(--rm);min-height:120px;resize:vertical;line-height
 <script>
 {
 /* ---------- 설정: config.js 의 APP_CONFIG 값을 씀 ---------- */
-const CFG = Object.assign({apiUrl: '', canvaTemplateUrl: '', ratio: '가로 4:3', siteUrl: ''}, window.APP_CONFIG || {});
+const CFG = Object.assign({apiUrl: '', canvaTemplateUrl: '', worksheetUrl: '', ratio: '가로 4:3', siteUrl: ''}, window.APP_CONFIG || {});
 const LIVE = /^https:\/\/script\.google\.com\//.test(CFG.apiUrl || '');
 
 /* ---------- 수업 데이터 ---------- */
@@ -161,8 +161,7 @@ const LINKS = {
   gemini: ['✨ Gemini 열기', 'https://gemini.google.com/app'],
   canva: ['🎨 Canva 열기', 'https://www.canva.com/'],
   template: ['📅 선생님 달력 템플릿', () => CFG.canvaTemplateUrl],
-  pixabay: ['🖼️ Pixabay (무료 사진)', 'https://pixabay.com/ko/'],
-  unsplash: ['📷 Unsplash (무료 사진)', 'https://unsplash.com/ko'],
+  worksheet: ['📝 Canva 학습지', () => CFG.worksheetUrl],
   drive: ['📁 구글 드라이브', 'https://drive.google.com/']
 };
 const S = (t, tip) => ({t, tip});
@@ -172,43 +171,35 @@ const LESSONS = [
     S('+ 버튼을 눌러 내 얼굴 사진을 올려요.','내 머리 모양이나 안경을 캐릭터에 살려 줘요. 사진 없이 만들어도 돼요.'),
     S('아래에서 프롬프트를 복사해서 붙여 넣어요.','Ctrl 키를 누른 채 V를 누르면 붙여 넣어져요.'),
     S('마음에 들 때까지 고쳐 달라고 해요.','아래 고치기 카드를 눌러 복사해 보세요.'),
-    S('캐릭터 그림을 내려받아요. 이름은 내캐릭터로 해요.','몸 전체가 보이는 이 그림이 달력의 기준 캐릭터가 돼요.')]},
-  {short:'폴더·장소', title:'내 폴더 만들고 장소 모으기', goal:'내 폴더를 만들고, 가고 싶은 장소 사진을 모아요.', links:['pixabay','unsplash'], extras:['places'], steps:[
-    S('바탕화면 빈 곳에서 마우스 오른쪽 버튼을 눌러요.'),
-    S('새로 만들기 → 폴더를 눌러요.'),
-    S('폴더 이름을 내이름_달력으로 바꿔요.','예) 김청암_달력'),
-    S('1차시에 만든 내캐릭터 그림을 내 폴더로 옮겨요.','다운로드 폴더에 있어요. 끌어다 놓으면 돼요.'),
-    S('무료 사진 사이트에서 가고 싶은 장소를 찾아요.','다른 사람이 찍은 사진을 허락 없이 쓰지 않으려고 무료 사이트를 써요.'),
-    S('사진을 내려받아 내 폴더에 저장하고, 장소 이름으로 바꿔요.','예) 스위스_알프스.jpg')]},
-  {short:'달 정하기', title:'어울리는 달 정하고 프롬프트 만들기', goal:'장소마다 어울리는 달을 정하고, 그림 주문서를 만들어요.', links:[], extras:['builder','board'], steps:[
-    S('월별 카드를 보고, 달마다 어떤 계절인지 알아봐요.'),
-    S('내 장소 사진을 보고 어울리는 달을 정해요.','호주는 12월이 여름이에요! 나라마다 계절이 달라요.'),
-    S('달을 고르고 활동과 소품을 골라 프롬프트를 만들어 그 달에 넣어요.','소품은 하나만 골라요. 그 소품에만 포인트 색이 들어가요.'),
-    S('12개월을 다 채우면 전체 복사를 눌러 메모장에 붙여 넣어요.'),
-    S('메모장을 내 폴더에 프롬프트라는 이름으로 저장해요.','이 앱은 저장되지 않아요. 새로고침하기 전에 꼭 저장해요.')]},
-  {short:'그림 만들기', title:'월별 그림 만들기', goal:'내 캐릭터가 나오는 1월부터 12월까지 그림을 만들어요.', links:['gemini'], extras:['months','tail','fix4'], steps:[
+    S('캐릭터 그림을 내려받아요. 이름은 내캐릭터로 해요.','몸 전체가 보이는 이 그림이 달력의 기준 캐릭터가 돼요.'),
+    S('바탕화면에 내이름_달력 폴더를 만들고, 내캐릭터 그림을 옮겨요.','바탕화면 빈 곳에서 마우스 오른쪽 → 새로 만들기 → 폴더. 예) 김청암_달력')]},
+  {short:'그림 고르기', title:'어울리는 그림 고르고 프롬프트 쓰기', goal:'Canva 요소에서 내 캐릭터와 어울리는 그림을 골라 달마다 프롬프트를 써요.', links:['worksheet','canva'], extras:['builder','board'], steps:[
+    S('선생님이 준 Canva 학습지를 열어요.','사본이 만들어지면 내 것이 돼요.'),
+    S('달 페이지의 내 캐릭터 칸에 캐릭터 그림을 넣어요.','왼쪽 업로드 → 내캐릭터 그림 → 칸에 끌어다 놓아요.'),
+    S('왼쪽 요소 메뉴에서 검색어를 찾아 어울리는 그림 2~3개를 붙여요.','검색어 뒤에 라인을 붙이면 선 그림이 나와요. 예) 눈사람 라인'),
+    S('붙인 그림을 보며 완성 프롬프트를 써요.','어려우면 아래 그림카드를 눌러 문장을 만들고 복사해서 붙여요.'),
+    S('완성한 문장을 마지막 쪽 12달 모음에 붙여요.','12달을 다 쓰면 다음 시간에 바로 그림을 만들 수 있어요.')]},
+  {short:'그림 1~6월', title:'월별 그림 만들기 ① 1~6월', goal:'내 캐릭터가 나오는 1월부터 6월까지 그림을 만들어요.', links:['gemini','worksheet'], extras:['monthsA','tail','fix4'], steps:[
     S('Gemini에서 새 채팅을 열어요.'),
-    S('내캐릭터 그림과 그 달의 장소 사진, 2장을 올려요.','꼭 내캐릭터 그림을 첫 번째로 올려요.'),
-    S('그 달의 프롬프트를 복사해서 붙여 넣어요.','아래 달 카드의 복사 버튼을 누르면 꼬리 문장까지 함께 복사돼요.'),
+    S('내캐릭터 그림 1장을 올려요.','이 그림이 첫 번째 그림이에요.'),
+    S('Canva 12달 모음에서 그 달 프롬프트를 복사해 붙여 넣고, 아래 꼬리 문장도 붙여요.','꼬리 문장이 캐릭터와 그림체를 그대로 지켜 줘요.'),
     S('그림을 보고 필요하면 고쳐 달라고 해요.'),
     S('내려받아 내 폴더에 01월처럼 이름을 붙여 저장해요.'),
-    S('다음 달도 똑같이 해요.','생성 횟수 제한에 걸리면 다음 시간에 이어서 해요.')]},
-  {short:'Canva', title:'Canva로 달력 완성하기', goal:'Canva로 나만의 달력을 완성해요.', links:['canva','template'], extras:['titleMaker'], steps:[
-    S('Canva를 열어요.','학교 계정으로 로그인해요.'),
-    S('선생님 달력 템플릿을 열고 사본 만들기를 눌러요.'),
-    S('내 폴더의 그림 12장을 업로드해요.','Ctrl 키를 누른 채 여러 장을 골라 한 번에 올릴 수 있어요.'),
-    S('그림을 달마다 맞는 페이지에 끌어다 놓아요.'),
+    S('6월까지 똑같이 해요.','생성 횟수 제한에 걸리면 다음 시간에 이어서 해요.')]},
+  {short:'그림 7~12월', title:'월별 그림 만들기 ② 7~12월', goal:'내 캐릭터가 나오는 7월부터 12월까지 그림을 만들어요.', links:['gemini','worksheet'], extras:['monthsB','tail','fix4'], steps:[
+    S('Gemini에서 새 채팅을 열어요.'),
+    S('내캐릭터 그림 1장을 올려요.','지난 시간에 만든 그림이 아니라 내캐릭터 그림을 올려요.'),
+    S('Canva 12달 모음에서 그 달 프롬프트를 복사해 붙여 넣고, 아래 꼬리 문장도 붙여요.'),
+    S('그림을 보고 필요하면 고쳐 달라고 해요.'),
+    S('내려받아 내 폴더에 07월처럼 이름을 붙여 저장해요.'),
+    S('12월까지 똑같이 해요.','12장이 모두 모였는지 내 폴더에서 확인해요.')]},
+  {short:'Canva·QR', title:'Canva 달력 완성하고 영상 QR 붙이기', goal:'Canva로 달력을 완성하고, 움직이는 영상 QR을 붙여요.', links:['canva','template','gemini','drive'], extras:['titleMaker','video','qr'], steps:[
+    S('선생님 달력 템플릿을 열고 사본 만들기를 눌러요.','학교 계정으로 로그인해요.'),
+    S('내 폴더의 그림 12장을 업로드해서 달마다 맞는 페이지에 끌어다 놓아요.','Ctrl 키를 누른 채 여러 장을 골라 한 번에 올릴 수 있어요.'),
     S('표지에 제목을 써요.','아래 제목 만들기를 써 보세요.'),
-    S('그림과 날짜가 가려지지 않았는지 확인해요.')]},
-  {short:'영상·QR', title:'움직이는 영상과 QR 만들기', goal:'내 그림을 움직이는 영상으로 만들고, QR로 달력에 붙여요.', links:['gemini','drive','canva'], extras:['video','qr'], steps:[
-    S('Gemini에서 영상 만들기를 골라요.'),
-    S('마음에 드는 달 그림을 올리고 영상 프롬프트를 붙여 넣어요.'),
-    S('영상을 내려받아 내 폴더에 저장해요.'),
-    S('구글 드라이브에 영상을 올려요.'),
-    S('공유를 눌러 링크가 있는 모든 사용자로 바꾸고, 링크를 복사해요.','이렇게 해야 가족과 친구도 영상을 볼 수 있어요.'),
-    S('아래 QR 만들기 칸에 링크를 붙여 넣고 QR 그림을 저장해요.'),
-    S('영상 2개를 만들 때까지 한 번 더 해요.'),
-    S('Canva 달력의 그 달 페이지에 QR을 붙여요.')]},
+    S('Gemini 영상 만들기에서 마음에 드는 달 그림 2장으로 영상을 만들어요.','아래 영상 프롬프트를 골라 복사해요.'),
+    S('영상을 구글 드라이브에 올리고 링크가 있는 모든 사용자로 공유해요.','이렇게 해야 가족과 친구도 영상을 볼 수 있어요.'),
+    S('아래 QR 만들기에 링크를 넣고, QR 그림을 그 달 페이지에 붙여요.')]},
   {short:'전시회', title:'출력하고 전시하기', goal:'달력을 출력하고, 친구들과 온라인 전시회를 열어요.', links:['canva'], extras:['galleryLink','gallery'], steps:[
     S('Canva에서 공유 → 다운로드 → PDF 인쇄를 골라 내려받아요.'),
     S('선생님께 출력을 부탁해요.'),
@@ -258,23 +249,23 @@ const animalTxt = v => { const [n, d] = v.split('|'); return {n, d}; };
 const SHEET = '첫 번째 그림의 캐릭터를 같은 선 그림체로 서 있기, 앉기, 달리기 세 가지 포즈로 나란히 그려줘. 캐릭터 모양과 선 굵기는 그대로, 아이보리 단색 배경.';
 const FIX1 = ['선을 더 굵고 단순하게 그려줘','몸 안의 색을 지우고 하얗게 해줘','그림자와 질감을 지워줘','더 웃는 얼굴로 바꿔줘','안경을 씌워줘','포인트 색은 한 군데만 남겨줘','몸 전체가 보이게 다시 그려줘'];
 const FIX4 = ['첫 번째 그림의 캐릭터와 똑같은 선 그림체로 다시 그려줘','배경을 색칠하지 말고 선으로만 그려줘','캐릭터를 더 크게 그려줘','그림 속 글씨를 지워줘','배경을 더 밝게 해줘','캐릭터가 웃는 얼굴이면 좋겠어'];
-const PLACES = [O('에펠탑','🗼','Eiffel Tower'),O('스위스 알프스','🏔️','Swiss Alps'),O('제주도 바다','🌊','Jeju island sea'),O('벚꽃길','🌸','cherry blossom road'),O('하와이 해변','🏖️','Hawaii beach'),O('핀란드 눈 숲','🌲','Finland snow forest'),O('뉴욕 크리스마스','🎄','New York Christmas'),O('단풍 산','🍁','autumn mountain'),O('경복궁','🏯','Gyeongbokgung'),O('사막','🐪','desert'),O('놀이공원','🎡','amusement park'),O('밤하늘','🌌','night sky stars')];
 const MONTHS = [
-  ['새해·눈',['눈사람을 만드는','썰매를 타는','떡국을 먹는'],'눈 오는 날',['눈사람','목도리','해돋이']],
-  ['설날·졸업',['세배하는','윷놀이하는','사진을 찍는'],'눈 오는 날',['복주머니','꽃다발','털모자']],
-  ['입학·봄',['학교에 가는','산책하는','손을 흔드는'],'맑은 날',['책가방','새싹','개나리']],
-  ['벚꽃·소풍',['벚꽃을 구경하는','소풍을 가는','자전거를 타는'],'벚꽃 피는 봄',['벚꽃','도시락','나비']],
-  ['어린이날·가족',['선물을 주는','놀이공원에서 노는','풍선을 든'],'맑은 날',['카네이션','풍선','장미']],
-  ['초여름·숲',['캠핑하는','산책하는','우산을 쓰고 걷는'],'비 오는 날',['텐트','수국','반딧불이']],
-  ['장마·방학',['우산을 쓰고 걷는','수박을 먹는','물놀이하는'],'비 오는 날',['우산','무지개','수박']],
-  ['바다·여름',['수영하는','팥빙수를 먹는','불꽃놀이를 보는'],'뜨거운 여름',['튜브','해바라기','불꽃놀이']],
-  ['추석·가을',['송편을 빚는','보름달을 보는','책을 읽는'],'맑은 가을 하늘',['보름달','송편','잠자리']],
-  ['한글날·단풍',['단풍을 구경하는','등산하는','운동회를 하는'],'단풍 든 가을',['단풍잎','호박','허수아비']],
-  ['낙엽·첫눈',['낙엽을 밟는','붕어빵을 먹는','따뜻한 차를 마시는'],'단풍 든 가을',['낙엽','붕어빵','목도리']],
-  ['크리스마스',['트리를 꾸미는','선물을 주는','눈사람을 만드는'],'반짝이는 밤',['트리','산타 모자','선물 상자']]
+  ['새해·눈',['눈사람을 만드는','썰매를 타는','떡국을 먹는'],'눈 오는 날',['눈사람','썰매','목도리','떡국','해돋이','눈','털장갑']],
+  ['설날·졸업',['세배하는','윷놀이하는','연을 날리는'],'눈 오는 날',['한복','복주머니','윷놀이','연','꽃다발','졸업모자','털모자']],
+  ['입학·봄',['학교에 가는','산책하는','손을 흔드는'],'맑은 날',['책가방','새싹','개나리','학교','연필','나비','봄꽃']],
+  ['벚꽃·소풍',['벚꽃을 구경하는','소풍을 가는','자전거를 타는'],'벚꽃 피는 봄',['벚꽃','도시락','나비','자전거','돗자리','튤립','화분']],
+  ['어린이날·가족',['선물을 주는','놀이공원에서 노는','풍선을 든'],'맑은 날',['카네이션','풍선','선물','장미','회전목마','케이크','가족']],
+  ['초여름·숲',['캠핑하는','산책하는','우산을 쓰고 걷는'],'비 오는 날',['텐트','수국','반딧불이','나무','우비','달팽이','캠핑']],
+  ['장마·방학',['우산을 쓰고 걷는','수박을 먹는','물놀이하는'],'비 오는 날',['우산','무지개','수박','장화','매미','선풍기','계곡']],
+  ['바다·여름',['수영하는','팥빙수를 먹는','불꽃놀이를 보는'],'뜨거운 여름',['튜브','해바라기','불꽃놀이','팥빙수','모래성','조개','수영복']],
+  ['추석·가을',['송편을 빚는','보름달을 보는','책을 읽는'],'맑은 가을 하늘',['보름달','송편','잠자리','코스모스','책','밤','사과']],
+  ['한글날·단풍',['단풍을 구경하는','등산하는','운동회를 하는'],'단풍 든 가을',['단풍잎','호박','허수아비','고구마','도토리','등산','운동회']],
+  ['낙엽·첫눈',['낙엽을 밟는','붕어빵을 먹는','따뜻한 차를 마시는'],'단풍 든 가을',['낙엽','붕어빵','목도리','은행잎','찻잔','김장','첫눈']],
+  ['크리스마스',['트리를 꾸미는','선물을 주는','눈사람을 만드는'],'반짝이는 밤',['트리','산타모자','선물상자','눈사람','케이크','양말','순록']]
 ].map(([theme, rec, w, props], i) => ({label:(i+1)+'월', em:'', v:i+1, sub:theme, rec, w, props}));
 const ACTIONS = [O('눈사람','⛄','눈사람을 만드는'),O('썰매','🛷','썰매를 타는'),O('떡국','🥣','떡국을 먹는'),O('세배','🙇','세배하는'),O('윷놀이','🎲','윷놀이하는'),O('학교 가기','🏫','학교에 가는'),O('산책','🚶','산책하는'),O('꽃구경','🌸','벚꽃을 구경하는'),O('소풍','🧺','소풍을 가는'),O('자전거','🚲','자전거를 타는'),O('선물','🎁','선물을 주는'),O('놀이공원','🎡','놀이공원에서 노는'),O('풍선','🎈','풍선을 든'),O('캠핑','⛺','캠핑하는'),O('우산','☂️','우산을 쓰고 걷는'),O('물놀이','💦','물놀이하는'),O('수박','🍉','수박을 먹는'),O('수영','🏊','수영하는'),O('팥빙수','🍧','팥빙수를 먹는'),O('불꽃놀이','🎆','불꽃놀이를 보는'),O('송편','🥟','송편을 빚는'),O('보름달','🌕','보름달을 보는'),O('책 읽기','📚','책을 읽는'),O('단풍 구경','🍁','단풍을 구경하는'),O('등산','🥾','등산하는'),O('운동회','🏃','운동회를 하는'),O('낙엽 밟기','🍂','낙엽을 밟는'),O('붕어빵','🐟','붕어빵을 먹는'),O('따뜻한 차','🍵','따뜻한 차를 마시는'),O('트리 꾸미기','🎄','트리를 꾸미는'),O('사진 찍기','📸','사진을 찍는'),O('손 흔들기','👋','손을 흔드는')];
-const PROPS = [O('눈사람','⛄'),O('목도리','🧣'),O('해돋이','🌅'),O('복주머니','👛'),O('꽃다발','💐'),O('털모자','🧶'),O('책가방','🎒'),O('새싹','🌱'),O('개나리','🌼'),O('벚꽃','🌸'),O('도시락','🍱'),O('나비','🦋'),O('카네이션','🌺'),O('풍선','🎈'),O('장미','🌹'),O('텐트','⛺'),O('수국','💠'),O('반딧불이','✨'),O('우산','☂️'),O('무지개','🌈'),O('수박','🍉'),O('튜브','🛟'),O('해바라기','🌻'),O('불꽃놀이','🎆'),O('보름달','🌕'),O('송편','🥟'),O('잠자리','🪰'),O('단풍잎','🍁'),O('호박','🎃'),O('허수아비','🧑‍🌾'),O('낙엽','🍂'),O('붕어빵','🐟'),O('트리','🎄'),O('산타 모자','🎅'),O('선물 상자','🎁')];
+const PROP_EM = {눈사람:'⛄',썰매:'🛷',목도리:'🧣',떡국:'🥣',해돋이:'🌅',눈:'❄️',털장갑:'🧤',한복:'👘',복주머니:'👛',윷놀이:'🎲',연:'🪁',꽃다발:'💐',졸업모자:'🎓',털모자:'🧶',책가방:'🎒',새싹:'🌱',개나리:'🌼',학교:'🏫',연필:'✏️',나비:'🦋',봄꽃:'🌷',벚꽃:'🌸',도시락:'🍱',자전거:'🚲',돗자리:'🧺',튤립:'🌷',화분:'🪴',카네이션:'🌺',풍선:'🎈',선물:'🎁',장미:'🌹',회전목마:'🎠',케이크:'🎂',가족:'👨‍👩‍👧',텐트:'⛺',수국:'💠',반딧불이:'✨',나무:'🌳',우비:'🧥',달팽이:'🐌',캠핑:'🏕️',우산:'☂️',무지개:'🌈',수박:'🍉',장화:'🥾',매미:'🪲',선풍기:'🌀',계곡:'🏞️',튜브:'🛟',해바라기:'🌻',불꽃놀이:'🎆',팥빙수:'🍧',모래성:'🏰',조개:'🐚',수영복:'🩱',보름달:'🌕',송편:'🥟',잠자리:'🪰',코스모스:'🌸',책:'📚',밤:'🌰',사과:'🍎',단풍잎:'🍁',호박:'🎃',허수아비:'🧑‍🌾',고구마:'🍠',도토리:'🌰',등산:'⛰️',운동회:'🏃',낙엽:'🍂',붕어빵:'🐟',은행잎:'🍂',찻잔:'🍵',김장:'🥬',첫눈:'🌨️',트리:'🎄',산타모자:'🎅',선물상자:'🎁',양말:'🧦',순록:'🦌'};
+const PROPS = [...new Set(MONTHS.flatMap(m => m.props))].map(k => O(k, PROP_EM[k] || '🔹'));
 const WEATHER = [O('눈','❄️','눈 오는 날'),O('비','🌧️','비 오는 날'),O('맑음','☀️','맑은 날'),O('벚꽃 봄','🌸','벚꽃 피는 봄'),O('여름','🌞','뜨거운 여름'),O('가을 하늘','🌤️','맑은 가을 하늘'),O('단풍','🍂','단풍 든 가을'),O('밤','🌙','반짝이는 밤')];
 const MOOD = [O('신나요','🤩','신나는'),O('행복해요','😊','행복한'),O('놀라요','😲','놀란'),O('편안해요','😌','편안한')];
 const VIDEO = [O('겨울','❄️','그림 속 캐릭터가 손을 흔들고, 눈이 천천히 내리는 영상으로 만들어줘.'),O('봄','🌸','벚꽃잎이 흩날리고 캐릭터가 활짝 웃는 영상으로 만들어줘.'),O('여름','🌊','파도가 치고 캐릭터가 물장구치는 영상으로 만들어줘.'),O('가을','🍂','낙엽이 떨어지고 캐릭터가 천천히 걷는 영상으로 만들어줘.'),O('축하','🎉','캐릭터가 신나게 점프하고 반짝이 가루가 흩날리는 영상으로 만들어줘.')];
@@ -286,8 +277,8 @@ const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){re
 const st = {lesson: 0, level: store.get('cal_level') || 'seed', slow: true, checks: {}, picks: {}, board: {}, done4: {}, entries: [], sort: 'new', view: 'lesson'};
 const galleryUrl = () => { const base = CFG.siteUrl || (LIVE && /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '');
   return base ? base.replace(/#.*$/, '') + '#gallery' : ''; };
-const tail = () => '첫 번째 그림의 캐릭터 모양, 선 굵기, 그림체를 그대로 유지해줘. 두 번째 사진의 장소는 같은 검은 선으로 간단하게만 그려 배경으로 해줘. 색은 칠하지 말고, 포인트 색은 소품 하나에만 써. 그림 안에 글씨는 넣지 마. ' + CFG.ratio + ' 비율.';
-const monthLine = (act, prop, w, mood) => '첫 번째 그림의 캐릭터가 ' + act + ' 모습. 옆에 ' + prop + '도 함께 그려줘. ' + w + ' 분위기, ' + mood + ' 표정. 같은 선 그림체로 그려줘.';
+const tail = () => '첫 번째 그림의 캐릭터 모양, 선 굵기, 그림체를 그대로 유지해줘. 배경도 같은 검은 선으로 간단하게만 그리고, 색은 칠하지 마. 포인트 색은 소품 하나에만 써. 그림 안에 글씨는 넣지 마. ' + CFG.ratio + ' 비율.';
+const monthLine = (act, prop, w, mood) => '첫 번째 그림의 캐릭터가 ' + act + ' 모습. 옆에 ' + prop + '도 함께 그려줘. ' + w + ' 분위기, ' + mood + ' 표정. 배경은 선으로 간단하게, 같은 선 그림체로 그려줘.';
 
 /* ---------- 도우미 ---------- */
 function h(tag, p, ...kids){ const e = document.createElement(tag);
@@ -352,15 +343,13 @@ const EXTRAS = {
       promptCard('🐑 예시: 양', build({animal:ANIMALS.find(a => a.label === '양'), mine:MINE[1], expr:EXPR[0], pose:POSE[2], color:COLOR[0]})),
       promptCard('포즈 3개 그려 보기 (선택)', SHEET, '캐릭터가 늘 같은 모습으로 나오는지 확인해요.')]; },
   fix1(){ return fixCard(FIX1); }, fix4(){ return fixCard(FIX4); },
-  places(){ return h('div', {class:'card'}, h('h2', {class:'st'}, '장소 검색어 카드'), h('p', {class:'sub'}, '카드를 누르면 검색어가 복사돼요. 사진 사이트 검색 칸에 붙여 넣어요.'),
-    pickGrid(PLACES, -1, i => copy(PLACES[i].v))); },
   builder(){
     const after = (m, text) => h('button', {class:'btn btn-g btn-lg', onclick: () => { st.board[m] = text; drawBoard(); toast('📥 ' + m + '월에 넣었어요'); }}, '📥 이 달에 넣기');
-    if (st.level === 'seed') return assembler({key:'month', title:'달별 프롬프트 조립하기', note:'★ 표시는 그 달에 어울리는 카드예요.',
+    if (st.level === 'seed') return assembler({key:'month', title:'달별 프롬프트 조립하기', note:'달을 고르면 그 달 검색어 카드가 나와요. Canva에 붙인 그림과 같은 카드를 골라요.',
       groups:[{id:'month', label:'몇 월?', opts:MONTHS, small:true}, {id:'act', label:'무엇을 하나요?', opts:ACTIONS, rec:(c, o) => c.month.rec.includes(o.v)},
-        {id:'prop', label:'계절 소품 하나', opts:PROPS, rec:(c, o) => c.month.props.includes(o.v)},
+        ...MONTHS.map(m => ({id:'p' + m.v, label:'Canva에 붙인 그림 (' + m.label + ' 검색어)', opts: m.props.map(k => O(k, PROP_EM[k] || '🔹')), small:true, show: c => c.month.v === m.v})),
         {id:'w', label:'날씨·계절', opts:WEATHER, rec:(c, o) => c.month.w === o.v}, {id:'mood', label:'기분', opts:MOOD}],
-      build: c => monthLine(c.act.v, c.prop.v, c.w.v, c.mood.v),
+      build: c => monthLine(c.act.v, c['p' + c.month.v].v, c.w.v, c.mood.v),
       after: (c, text) => after(c.month.v, text)});
     const f = st.picks.sprout3 = st.picks.sprout3 || {m:1, a:'', p:'', w:'', mo:''};
     const out = h('textarea', {class:'in', 'aria-label':'완성된 프롬프트'});
@@ -370,22 +359,23 @@ const EXTRAS = {
     sync();
     return h('div', {class:'card'}, h('h2', {class:'st'}, '빈칸 채워 프롬프트 만들기'), h('p', {class:'sub'}, '빈칸을 채우면 아래 문장이 바뀌어요. 문장을 직접 고쳐도 돼요.'),
       h('div', {class:'fld'}, h('label', {}, '몇 월?'), sel),
-      h('div', {class:'two'}, inp('a', '무엇을 하는 모습?', '예) 눈사람을 만드는'), inp('p', '계절 소품 하나', '예) 목도리'), inp('w', '계절·날씨', '예) 눈 오는 날'), inp('mo', '기분', '예) 신나는')),
+      h('div', {class:'two'}, inp('a', '무엇을 하는 모습?', '예) 눈사람을 만드는'), inp('p', 'Canva에 붙인 그림', '예) 눈사람'), inp('w', '계절·날씨', '예) 눈 오는 날'), inp('mo', '기분', '예) 신나는')),
       h('div', {class:'gl'}, '완성된 문장'), out,
       h('div', {class:'acts'}, h('button', {class:'btn btn-p btn-lg', onclick: () => copy(out.value)}, '📋 복사하기'), readBtn(() => out.value, out),
         h('button', {class:'btn btn-g btn-lg', onclick: () => { st.board[f.m] = out.value; drawBoard(); toast('📥 ' + f.m + '월에 넣었어요'); }}, '📥 이 달에 넣기'))); },
   board(){ return h('div', {class:'card', id:'board'}); },
-  months(){
+  monthsA(){ return EXTRAS._months(1, 6); }, monthsB(){ return EXTRAS._months(7, 12); },
+  _months(from, to){
     const card = h('div', {class:'card'});
-    const draw = () => { const n = Object.values(st.done4).filter(Boolean).length;
-      RC(card, h('h2', {class:'st'}, '1월~12월 그림 체크'), h('p', {class:'sub'}, '복사 버튼은 3차시 프롬프트에 꼬리 문장을 붙여서 복사해요.'),
-        h('div', {class:'bar', role:'progressbar', 'aria-valuenow':n, 'aria-valuemax':12}, h('i', {style:'width:' + (n / 12 * 100) + '%'})), h('p', {class:'sub'}, n + ' / 12 완성'),
-        h('div', {class:'mgrid'}, MONTHS.map(m => h('div', {class:'mt' + (st.done4[m.v] ? ' done' : '')}, h('b', {}, m.label), h('span', {class:'badge ' + (st.board[m.v] ? 'b-mint' : 'b-fill')}, st.board[m.v] ? '프롬프트 있음' : m.sub),
-          h('button', {class:'btn btn-p', onclick: () => st.board[m.v] ? copy(st.board[m.v] + ' ' + tail()) : (copy(tail()), toast('메모장의 ' + m.label + ' 프롬프트를 먼저 붙이고, 꼬리 문장을 붙여요'))}, '📋 복사'),
+    const draw = () => { const n = Object.entries(st.done4).filter(([k, v]) => v && +k >= from && +k <= to).length;
+      RC(card, h('h2', {class:'st'}, from + '월~' + to + '월 그림 체크'), h('p', {class:'sub'}, '2차시에 이 앱에서 만든 문장이 있으면 꼬리 문장까지 함께 복사돼요. 없으면 꼬리 문장만 복사돼요.'),
+        h('div', {class:'bar', role:'progressbar', 'aria-valuenow':n, 'aria-valuemax':6}, h('i', {style:'width:' + (n / 6 * 100) + '%'})), h('p', {class:'sub'}, n + ' / 6 완성'),
+        h('div', {class:'mgrid'}, MONTHS.filter(m => m.v >= from && m.v <= to).map(m => h('div', {class:'mt' + (st.done4[m.v] ? ' done' : '')}, h('b', {}, m.label), h('span', {class:'badge ' + (st.board[m.v] ? 'b-mint' : 'b-fill')}, st.board[m.v] ? '프롬프트 있음' : m.sub),
+          h('button', {class:'btn btn-p', onclick: () => st.board[m.v] ? copy(st.board[m.v] + ' ' + tail()) : (copy(tail()), toast('Canva 모음의 ' + m.label + ' 프롬프트를 먼저 붙이고, 꼬리 문장을 붙여요'))}, '📋 복사'),
           h('button', {class:'btn', onclick: () => { st.done4[m.v] = !st.done4[m.v]; draw(); }}, st.done4[m.v] ? '✓ 완성!' : '했어요')))));
     };
     draw(); return card; },
-  tail(){ return promptCard('꼬리 문장', tail(), '메모장에서 프롬프트를 붙여 넣었다면, 바로 뒤에 이 문장을 붙여요. 캐릭터가 바뀌지 않게 해 줘요.'); },
+  tail(){ return promptCard('꼬리 문장', tail(), 'Canva에서 프롬프트를 붙여 넣었다면, 바로 뒤에 이 문장을 붙여요. 캐릭터와 그림체가 바뀌지 않게 해 줘요.'); },
   titleMaker(){ const box = h('div', {class:'chips'}); const i = h('input', {class:'in', placeholder:'내 이름을 써요'});
     const draw = () => { const n = i.value.trim() || '○○'; RC(box, ...[n + '의 2027 달력', n + '의 열두 달 여행', '2027 ' + n + ' 달력'].map(t => h('button', {class:'chip', onclick: () => copy(t)}, t))); };
     i.addEventListener('input', draw); draw();
@@ -404,7 +394,7 @@ function fixCard(list){ return h('div', {class:'card'}, h('h2', {class:'st'}, '�
   h('div', {class:'chips'}, list.map(t => h('button', {class:'chip', onclick: () => copy(t)}, t)))); }
 function drawBoard(){ const b = document.getElementById('board'); if (!b) return;
   const all = () => MONTHS.filter(m => st.board[m.v]).map(m => m.label + ': ' + st.board[m.v]).join('\n\n');
-  RC(b, h('h2', {class:'st'}, '12개월 모아보기'), h('p', {class:'badge b-warn'}, '⚠ 새로고침하면 사라져요. 다 만들면 메모장에 저장해요'),
+  RC(b, h('h2', {class:'st'}, '12개월 모아보기'), h('p', {class:'badge b-warn'}, '⚠ 새로고침하면 사라져요. 만든 문장은 Canva 학습지에 붙여 넣어요'),
     MONTHS.map(m => h('div', {class:'row'}, h('span', {class:'m'}, m.label), h('span', {class:'t' + (st.board[m.v] ? '' : ' empty')}, st.board[m.v] || '아직 비어 있어요 · ' + m.sub),
       st.board[m.v] ? h('button', {class:'btn', onclick: () => copy(st.board[m.v])}, '📋') : h('span'))),
     h('div', {class:'acts'}, h('button', {class:'btn btn-p btn-lg', onclick: () => { const t = all(); t ? copy(t) : toast('아직 넣은 프롬프트가 없어요'); }}, '📋 전체 복사'))); }
@@ -491,7 +481,7 @@ show.addEventListener('touchend', e => { if (tx0 == null) return; const dx = e.c
   if (Math.abs(dx) > 50 && n) { si = (si + (dx < 0 ? 1 : -1) + n) % n; drawShow(); } });
 document.addEventListener('keydown', e => { if (show.classList.contains('open') || st.view !== 'lesson') return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (/^[1-7]$/.test(e.key)) { goLesson(+e.key - 1); } });
+  if (new RegExp('^[1-' + LESSONS.length + ']$').test(e.key)) { goLesson(+e.key - 1); } });
 document.addEventListener('keydown', e => { if (!show.classList.contains('open')) return; const n = sorted().length;
   if (e.key === 'Escape') closeShow(); else if (e.key === 'ArrowRight') { si = (si + 1) % n; drawShow(); } else if (e.key === 'ArrowLeft') { si = (si - 1 + n) % n; drawShow(); } });
 
@@ -508,13 +498,13 @@ function renderSide(){ const L = LESSONS[st.lesson]; const n = checks(st.lesson)
   RC(document.getElementById('side'), 
     h('div', {class:'card'}, h('div', {class:'st', style:'font-size:18px'}, '오늘 할 일'), h('div', {class:'bar'}, h('i', {style:'width:' + (n / T * 100) + '%'})), h('div', {class:'sub', style:'margin:0'}, n + ' / ' + T + ' 단계 했어요')),
     links.length && h('div', {class:'card links'}, h('div', {class:'st', style:'font-size:18px'}, '바로가기'), links),
-    h('div', {class:'card help'}, h('span', {class:'badge b-prem'}, '도움말'), h('p', {class:'sub', style:'margin:8px 0 0'}, '🔊 버튼을 누르면 글을 읽어줘요. 키보드 숫자 1~7을 누르면 차시가 바뀌어요. 체크 표시는 새로고침하면 지워져요.'))); }
+    h('div', {class:'card help'}, h('span', {class:'badge b-prem'}, '도움말'), h('p', {class:'sub', style:'margin:8px 0 0'}, '🔊 버튼을 누르면 글을 읽어줘요. 키보드 숫자 1~6을 누르면 차시가 바뀌어요. 체크 표시는 새로고침하면 지워져요.'))); }
 function render(){ if ('speechSynthesis' in window) speechSynthesis.cancel();
   const gm = st.view === 'gallery'; document.body.classList.toggle('gmode', gm);
   document.getElementById('bTitle').textContent = gm ? '우리 반 2027 달력 전시회' : '나만의 AI 달력 만들기';
   document.getElementById('bSub').textContent = gm ? '친구 달력을 보고 반응을 눌러 주세요' : '차시를 고르고, 순서대로 따라 해요';
   const back = document.getElementById('backBtn'); back.hidden = !gm;
-  if (gm) { back.href = '#lesson-7'; RC(document.getElementById('feed'), galleryView()); return; }
+  if (gm) { back.href = '#lesson-' + LESSONS.length; RC(document.getElementById('feed'), galleryView()); return; }
   const i = st.lesson, L = LESSONS[i], feed = document.getElementById('feed'); const sprout = st.level === 'sprout';
   const g1 = h('h1', {}, L.goal);
   const items = [h('div', {class:'card goal'}, h('div', {class:'tools'}, h('span', {class:'badge b-mint'}, (i + 1) + '차시'), h('span', {class:'badge b-fill'}, L.title), isDone(i) && h('span', {class:'badge b-mint'}, '✓ 완료')), g1, readBtn(L.goal, g1))];
@@ -530,8 +520,8 @@ function render(){ if ('speechSynthesis' in window) speechSynthesis.cancel();
 document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { st.level = b.dataset.level; store.set('cal_level', st.level); syncLevel(); render(); });
 const syncLevel = () => document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === st.level)));
 const spd = document.getElementById('speedBtn'); spd.onclick = () => { st.slow = !st.slow; spd.textContent = st.slow ? '🔊 느리게' : '🔊 보통'; toast(st.slow ? '천천히 읽어줄게요' : '보통 빠르기로 읽어줄게요'); };
-const route = () => { const hs = /[?&]view=gallery/.test(location.search) && !location.hash ? '#gallery' : location.hash; const m = /^#lesson-([1-7])$/.exec(hs);
-  if (hs === '#gallery') st.view = 'gallery'; else if (m) { st.view = 'lesson'; st.lesson = +m[1] - 1; } };
+const route = () => { const hs = /[?&]view=gallery/.test(location.search) && !location.hash ? '#gallery' : location.hash; const m = /^#lesson-([1-9])$/.exec(hs);
+  if (hs === '#gallery') st.view = 'gallery'; else if (m && +m[1] <= LESSONS.length) { st.view = 'lesson'; st.lesson = +m[1] - 1; } };
 route(); window.addEventListener('hashchange', () => { route(); render(); window.scrollTo(0, 0); });
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 syncLevel(); render();
