@@ -284,6 +284,7 @@ const ACTIONS = [O('눈사람','⛄','눈사람을 만드는'),O('썰매','🛷'
 const PROP_EM = {눈사람:'⛄',썰매:'🛷',목도리:'🧣',떡국:'🥣',해돋이:'🌅',눈:'❄️',털장갑:'🧤',한복:'👘',복주머니:'👛',윷놀이:'🎲',연:'🪁',꽃다발:'💐',졸업모자:'🎓',털모자:'🧶',책가방:'🎒',새싹:'🌱',개나리:'🌼',학교:'🏫',연필:'✏️',나비:'🦋',봄꽃:'🌷',벚꽃:'🌸',도시락:'🍱',자전거:'🚲',돗자리:'🧺',튤립:'🌷',화분:'🪴',카네이션:'🌺',풍선:'🎈',선물:'🎁',장미:'🌹',회전목마:'🎠',케이크:'🎂',가족:'👨‍👩‍👧',텐트:'⛺',수국:'💠',반딧불이:'✨',나무:'🌳',우비:'🧥',달팽이:'🐌',캠핑:'🏕️',우산:'☂️',무지개:'🌈',수박:'🍉',장화:'🥾',매미:'🪲',선풍기:'🌀',계곡:'🏞️',튜브:'🛟',해바라기:'🌻',불꽃놀이:'🎆',팥빙수:'🍧',모래성:'🏰',조개:'🐚',수영복:'🩱',보름달:'🌕',송편:'🥟',잠자리:'🪰',코스모스:'🌸',책:'📚',밤:'🌰',사과:'🍎',단풍잎:'🍁',호박:'🎃',허수아비:'🧑‍🌾',고구마:'🍠',도토리:'🌰',등산:'⛰️',운동회:'🏃',낙엽:'🍂',붕어빵:'🐟',은행잎:'🍂',찻잔:'🍵',김장:'🥬',첫눈:'🌨️',트리:'🎄',산타모자:'🎅',선물상자:'🎁',양말:'🧦',순록:'🦌'};
 const PROPS = [...new Set(MONTHS.flatMap(m => m.props))].map(k => O(k, PROP_EM[k] || '🔹'));
 const D = (l, e, v, k) => Object.assign(O(l, e, v), {k});
+const FREE = (ph, hint, wrap) => ({label:'직접 쓰기', em:'✏️', v:ph, custom:true, ph, hint, wrap});
 const DECO = [D('하트','❤️','작은 하트 하나','heart'),D('해','☀️','작은 해 하나','sun'),D('눈송이','❄️','작은 눈송이 몇 개','snow'),D('빗방울','💧','작은 빗방울 몇 개','rain'),
   D('꽃잎','🌸','작은 꽃잎 몇 장','petal'),D('나뭇잎','🍂','작은 나뭇잎 몇 장','leaf'),D('반짝이','✨','작은 반짝이 몇 개','spark'),D('음표','🎵','작은 음표 하나','note'),O('없음','➖','')];
 const MOOD = [O('신나요','🤩','신나는'),O('행복해요','😊','행복한'),O('놀라요','😲','놀란'),O('편안해요','😌','편안한')];
@@ -330,17 +331,24 @@ function pickGrid(opts, cur, onPick, rec, small){
 function assembler({key, title, note, groups, build, after}){
   const card = h('div', {class:'card'}); const p = st.picks[key] = st.picks[key] || {};
   groups.forEach(g => { if (p[g.id] == null) p[g.id] = 0; });
-  const fitRec = () => { const c = {}; groups.forEach(g => c[g.id] = g.opts[p[g.id]]);
-    groups.forEach(g => { if (!g.rec || g.rec(c, g.opts[p[g.id]])) return; const k = g.opts.findIndex(o => g.rec(c, o)); if (k >= 0) { p[g.id] = k; c[g.id] = g.opts[k]; } }); };
+  const opt = g => { const o = g.opts[p[g.id]]; if (!o || !o.custom) return o;
+    const t = (p[g.id + '_t'] || '').trim(); return Object.assign({}, o, {v: t ? (o.wrap ? o.wrap(t) : t) : o.ph}); };
+  const ctxOf = () => { const c = {}; groups.forEach(g => c[g.id] = opt(g)); return c; };
+  const fitRec = () => { const c = ctxOf();
+    groups.forEach(g => { const cur = g.opts[p[g.id]]; if (!g.rec || (cur && cur.custom) || g.rec(c, cur)) return; const k = g.opts.findIndex(o => g.rec(c, o)); if (k >= 0) { p[g.id] = k; c[g.id] = g.opts[k]; } }); };
   if (!p._init) { fitRec(); p._init = 1; }
+  let box, copyBtn;
   const draw = () => {
-    const ctx = {}; groups.forEach(g => ctx[g.id] = g.opts[p[g.id]]);
-    const text = build(ctx); const box = h('div', {class:'pbox'}, text);
+    const ctx = ctxOf(); const text = build(ctx); box = h('div', {class:'pbox'}, text);
+    const freeIn = g => { const o = g.opts[p[g.id]]; if (!o || !o.custom) return null;
+      const i = h('input', {class:'in', placeholder:o.hint || '직접 써요', 'aria-label':g.label + ' 직접 쓰기', style:'margin-top:8px'}); i.value = p[g.id + '_t'] || '';
+      i.addEventListener('input', () => { p[g.id + '_t'] = i.value; box.textContent = build(ctxOf()); });
+      setTimeout(() => { if (!i.value) i.focus(); }, 0); return i; };
     RC(card, h('h2', {class:'st'}, title), note && h('p', {class:'sub'}, note),
       h('div', {class:'asm'}, h('div', {class:'pk'}, groups.filter(g => !g.show || g.show(ctx)).map((g, i) => [h('div', {class:'gl'}, (i + 1) + '. ' + g.label),
-        pickGrid(g.opts, p[g.id], j => { p[g.id] = j; if (!g.rec) fitRec(); draw(); }, g.rec && (o => g.rec(ctx, o)), g.small)])),
+        pickGrid(g.opts, p[g.id], j => { p[g.id] = j; if (!g.rec) fitRec(); draw(); }, g.rec && (o => g.rec(ctx, o)), g.small), freeIn(g)])),
       h('div', {class:'out'}, h('div', {class:'gl'}, '완성된 문장'), box,
-        h('div', {class:'acts'}, h('button', {class:'btn btn-p btn-lg', onclick: () => copy(text)}, '📋 복사하기'), readBtn(text, box), after && after(ctx, text)))));
+        h('div', {class:'acts'}, h('button', {class:'btn btn-p btn-lg', onclick: () => copy(box.textContent)}, '📋 복사하기'), readBtn(() => box.textContent, box), after && after(ctx, null, () => box.textContent)))));
   };
   draw(); return card; }
 
@@ -368,13 +376,13 @@ const EXTRAS = {
   builderAll(){ return EXTRAS._builder(1, 12); }, builderA(){ return EXTRAS._builder(1, 6); }, builderB(){ return EXTRAS._builder(7, 12); },
   _builder(from, to){
     const MS = MONTHS.filter(m => m.v >= from && m.v <= to);
-    const after = (m, text) => h('button', {class:'btn btn-g btn-lg', onclick: () => { st.board[m] = text; drawBoard(); toast('📥 ' + m + '월에 넣었어요'); }}, '📥 이 달에 넣기');
+    const after = (m, get) => h('button', {class:'btn btn-g btn-lg', onclick: () => { st.board[m] = get(); drawBoard(); toast('📥 ' + m + '월에 넣었어요'); }}, '📥 이 달에 넣기');
     if (st.level === 'seed') return assembler({key:'month' + from, title:'달별 프롬프트 조립하기 (' + from + '월~' + to + '월)', note:'달을 고르면 그 달 검색어 카드가 나와요. Canva에 붙인 그림과 같은 카드를 골라요.',
-      groups:[{id:'month', label:'몇 월?', opts:MS, small:true}, {id:'act', label:'무엇을 하나요?', opts:ACTIONS, rec:(c, o) => c.month.rec.includes(o.v)},
-        ...MS.map(m => ({id:'p' + m.v, label:'Canva에 붙인 그림 (' + m.label + ' 검색어)', opts: m.props.map(k => O(k, PROP_EM[k] || '🔹')), small:true, show: c => c.month.v === m.v})),
+      groups:[{id:'month', label:'몇 월?', opts:MS, small:true}, {id:'act', label:'무엇을 하나요?', opts:[...ACTIONS, FREE('[무엇을 하는]', '예) 눈을 굴리는 (~하는 으로 끝나게 써요)')], rec:(c, o) => !o.custom && c.month.rec.includes(o.v)},
+        ...MS.map(m => ({id:'p' + m.v, label:'Canva에 붙인 그림 (' + m.label + ' 검색어 · 다른 그림이면 직접 쓰기)', opts: [...m.props.map(k => O(k, PROP_EM[k] || '🔹')), FREE('[붙인 그림]', 'Canva에서 찾은 그림 이름을 써요. 예) 털모자')], small:true, show: c => c.month.v === m.v})),
         {id:'d', label:'작은 꾸밈', opts:DECO, rec:(c, o) => c.month.w === o.k}, {id:'mood', label:'기분', opts:MOOD}],
       build: c => monthLine(c.act.v, c['p' + c.month.v].v, c.d.v, c.mood.v),
-      after: (c, text) => after(c.month.v, text)});
+      after: (c, _, get) => after(c.month.v, get)});
     const key = 'sprout' + from; const f = st.picks[key] = st.picks[key] || {m:from, a:'', p:'', d:'', mo:''};
     const out = h('textarea', {class:'in', 'aria-label':'완성된 프롬프트'});
     const sync = () => { out.value = monthLine(f.a || '[무엇을 하는]', f.p || '[붙인 그림]', f.d || '[작은 꾸밈]', f.mo || '[기분]'); };
