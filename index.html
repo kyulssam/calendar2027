@@ -153,7 +153,7 @@ textarea.in{border-radius:var(--rm);min-height:120px;resize:vertical;line-height
 <script>
 {
 /* ---------- 설정: config.js 의 APP_CONFIG 값을 씀 ---------- */
-const CFG = Object.assign({apiUrl: '', canvaTemplateUrl: '', worksheetUrl: '', ratio: '가로 4:3', siteUrl: ''}, window.APP_CONFIG || {});
+const CFG = Object.assign({apiUrl: '', canvaTemplateUrl: '', worksheetUrl: '', driveUrl: '', ratio: '1:1', siteUrl: ''}, window.APP_CONFIG || {});
 const LIVE = /^https:\/\/script\.google\.com\//.test(CFG.apiUrl || '');
 
 /* ---------- 수업 데이터 ---------- */
@@ -162,7 +162,7 @@ const LINKS = {
   canva: ['🎨 Canva 열기', 'https://www.canva.com/'],
   template: ['📅 선생님 달력 템플릿', () => CFG.canvaTemplateUrl],
   worksheet: ['📝 Canva 학습지', () => CFG.worksheetUrl],
-  drive: ['📁 구글 드라이브', 'https://drive.google.com/']
+  drive: ['📁 구글 드라이브', () => CFG.driveUrl || 'https://drive.google.com/']
 };
 const S = (t, tip) => ({t, tip});
 const LESSONS = [
@@ -171,42 +171,43 @@ const LESSONS = [
     S('+ 버튼을 눌러 내 얼굴 사진을 올려요.','내 머리 모양이나 안경을 캐릭터에 살려 줘요. 사진 없이 만들어도 돼요.'),
     S('아래에서 프롬프트를 복사해서 붙여 넣어요.','Ctrl 키를 누른 채 V를 누르면 붙여 넣어져요.'),
     S('마음에 들 때까지 고쳐 달라고 해요.','아래 고치기 카드를 눌러 복사해 보세요.'),
-    S('캐릭터 그림을 내려받아요. 이름은 내캐릭터로 해요.','몸 전체가 보이는 이 그림이 달력의 기준 캐릭터가 돼요.'),
-    S('바탕화면에 내이름_달력 폴더를 만들고, 내캐릭터 그림을 옮겨요.','바탕화면 빈 곳에서 마우스 오른쪽 → 새로 만들기 → 폴더. 예) 김청암_달력')]},
-  {short:'그림 고르기', title:'어울리는 그림 고르고 프롬프트 쓰기', goal:'Canva 요소에서 내 캐릭터와 어울리는 그림을 골라 달마다 프롬프트를 써요.', links:['worksheet','canva'], extras:['builder','board'], steps:[
-    S('선생님이 준 Canva 학습지를 열어요.','사본이 만들어지면 내 것이 돼요.'),
-    S('달 페이지의 내 캐릭터 칸에 캐릭터 그림을 넣어요.','왼쪽 업로드 → 내캐릭터 그림 → 칸에 끌어다 놓아요.'),
-    S('왼쪽 요소 메뉴에서 검색어를 찾아 어울리는 그림 2~3개를 붙여요.','검색어 뒤에 라인을 붙이면 선 그림이 나와요. 예) 눈사람 라인'),
-    S('붙인 그림을 보며 완성 프롬프트를 써요.','어려우면 아래 그림카드를 눌러 문장을 만들고 복사해서 붙여요.'),
-    S('완성한 문장을 마지막 쪽 12달 모음에 붙여요.','12달을 다 쓰면 다음 시간에 바로 그림을 만들 수 있어요.')]},
-  {short:'그림 1~6월', title:'월별 그림 만들기 ① 1~6월', goal:'내 캐릭터가 나오는 1월부터 6월까지 그림을 만들어요.', links:['gemini','worksheet'], extras:['monthsA','tail','fix4'], steps:[
+    S('캐릭터 그림을 내려받아요. 이름은 내캐릭터로 해요.','몸 전체가 보이는 이 그림이 달력의 기준 캐릭터가 돼요.')]},
+  {short:'프롬프트 1~6월', title:'월별 캐릭터 프롬프트 쓰기 (1~6월)', goal:'Canva 요소에서 어울리는 그림을 골라 1월부터 6월까지 프롬프트를 써요.', links:['worksheet','canva'], extras:['builderA','board'], steps:[
+    S('패들렛의 Canva 활동지 바로가기를 눌러 활동지를 열어요.','사본이 만들어지면 내 것이 돼요.'),
+    S('1월 쪽 내 캐릭터 칸에 캐릭터 그림을 넣어요.','왼쪽 업로드 → 내캐릭터 그림 → 칸에 끌어다 놓아요.'),
+    S('요소 메뉴에서 검색어를 찾아 어울리는 그림 1~2개를 붙여요.','검색어 뒤에 라인을 붙이면 선 그림이 나와요. 예) 눈사람 라인'),
+    S('붙인 그림 하나를 골라 완성 프롬프트를 써요.','어려우면 아래 그림카드를 눌러 문장을 만들고 복사해서 붙여요.'),
+    S('6월까지 똑같이 쓰고, 마지막 쪽 12달 모음에 붙여요.','7월~12월은 4차시에 써요.')]},
+  {short:'그림 1~6월', title:'이미지 생성하기 (1~6월)', goal:'내 캐릭터가 나오는 1월부터 6월까지 그림을 만들어요.', links:['gemini','worksheet','drive'], extras:['monthsA','tail','fix4'], steps:[
     S('Gemini에서 새 채팅을 열어요.'),
     S('내캐릭터 그림 1장을 올려요.','이 그림이 첫 번째 그림이에요.'),
-    S('Canva 12달 모음에서 그 달 프롬프트를 복사해 붙여 넣고, 아래 꼬리 문장도 붙여요.','꼬리 문장이 캐릭터와 그림체를 그대로 지켜 줘요.'),
-    S('그림을 보고 필요하면 고쳐 달라고 해요.'),
-    S('내려받아 내 폴더에 01월처럼 이름을 붙여 저장해요.'),
+    S('Canva 12달 모음에서 그 달 프롬프트를 복사해 붙여 넣고, 아래 꼬리 문장도 붙여요.','꼬리 문장이 그림을 단순하게, 캐릭터는 그대로 지켜 줘요.'),
+    S('그림을 보고 필요하면 고쳐 달라고 해요.','배경이 생기거나 복잡하면 아래 고치기 카드를 눌러요.'),
+    S('그림을 내려받아 01월처럼 이름을 바꿔요.'),
+    S('패들렛의 구글 드라이브 저장소에 올려요.','학교 컴퓨터는 저장한 파일이 지워질 수 있어요. 드라이브에 올려 두면 안전해요.'),
     S('6월까지 똑같이 해요.','생성 횟수 제한에 걸리면 다음 시간에 이어서 해요.')]},
-  {short:'그림 7~12월', title:'월별 그림 만들기 ② 7~12월', goal:'내 캐릭터가 나오는 7월부터 12월까지 그림을 만들어요.', links:['gemini','worksheet'], extras:['monthsB','tail','fix4'], steps:[
-    S('Gemini에서 새 채팅을 열어요.'),
-    S('내캐릭터 그림 1장을 올려요.','지난 시간에 만든 그림이 아니라 내캐릭터 그림을 올려요.'),
-    S('Canva 12달 모음에서 그 달 프롬프트를 복사해 붙여 넣고, 아래 꼬리 문장도 붙여요.'),
-    S('그림을 보고 필요하면 고쳐 달라고 해요.'),
-    S('내려받아 내 폴더에 07월처럼 이름을 붙여 저장해요.'),
-    S('12월까지 똑같이 해요.','12장이 모두 모였는지 내 폴더에서 확인해요.')]},
-  {short:'Canva·QR', title:'Canva 달력 완성하고 영상 QR 붙이기', goal:'Canva로 달력을 완성하고, 움직이는 영상 QR을 붙여요.', links:['canva','template','gemini','drive'], extras:['titleMaker','video','qr'], steps:[
-    S('선생님 달력 템플릿을 열고 사본 만들기를 눌러요.','학교 계정으로 로그인해요.'),
-    S('내 폴더의 그림 12장을 업로드해서 달마다 맞는 페이지에 끌어다 놓아요.','Ctrl 키를 누른 채 여러 장을 골라 한 번에 올릴 수 있어요.'),
-    S('표지에 제목을 써요.','아래 제목 만들기를 써 보세요.'),
-    S('Gemini 영상 만들기에서 마음에 드는 달 그림 2장으로 영상을 만들어요.','아래 영상 프롬프트를 골라 복사해요.'),
-    S('영상을 구글 드라이브에 올리고 링크가 있는 모든 사용자로 공유해요.','이렇게 해야 가족과 친구도 영상을 볼 수 있어요.'),
-    S('아래 QR 만들기에 링크를 넣고, QR 그림을 그 달 페이지에 붙여요.')]},
-  {short:'전시회', title:'출력하고 전시하기', goal:'달력을 출력하고, 친구들과 온라인 전시회를 열어요.', links:['canva'], extras:['galleryLink','gallery'], steps:[
-    S('Canva에서 공유 → 다운로드 → PDF 인쇄를 골라 내려받아요.'),
-    S('선생님께 출력을 부탁해요.'),
-    S('Canva 공유에서 공개 보기 링크를 복사해요.'),
-    S('아래 전시회에 내 달력을 올려요.'),
-    S('친구 달력을 보고 반응 버튼을 눌러요.'),
-    S('출력한 달력의 QR을 휴대폰으로 찍어 친구 영상을 봐요.')]}
+  {short:'그림 7~12월', title:'프롬프트 쓰고 이미지 생성하기 (7~12월)', goal:'7월부터 12월까지 프롬프트를 쓰고 그림을 만들어요.', links:['worksheet','gemini','drive'], extras:['builderB','board','monthsB','tail','fix4'], steps:[
+    S('Canva 활동지의 7월~12월 쪽을 채워요.','지난 시간처럼 요소 그림 1~2개를 붙이고 프롬프트를 써요.'),
+    S('완성한 문장을 12달 모음에 붙여요.'),
+    S('Gemini에서 새 채팅을 열고 내캐릭터 그림 1장을 올려요.','지난 시간에 만든 그림이 아니라 내캐릭터 그림을 올려요.'),
+    S('그 달 프롬프트와 아래 꼬리 문장을 붙여 넣어요.'),
+    S('그림을 내려받아 07월처럼 이름을 바꾸고, 드라이브 저장소에 올려요.'),
+    S('12월까지 똑같이 해요.','다 만들면 드라이브에 12장이 있는지 확인해요.')]},
+  {short:'폴더·업로드', title:'폴더 만들고 그림 모으기', goal:'구글 드라이브에 내 폴더를 만들고 그림 12장을 모아요.', links:['drive','gemini'], extras:['advIntro','video','qr'], steps:[
+    S('구글 드라이브를 열어요.','학교(cberi) 구글 계정으로 로그인해요.'),
+    S('새로 만들기 → 폴더를 눌러 내이름_달력 폴더를 만들어요.','예) 김청암_달력'),
+    S('내 그림 12장과 내캐릭터 그림을 내 폴더에 모아요.','저장소에 올린 그림을 내 폴더로 옮기거나, 컴퓨터에 있는 그림을 업로드해요.'),
+    S('01월부터 12월까지 이름과 순서가 맞는지 확인해요.'),
+    S('빠진 달이 있으면 3·4차시 탭에서 다시 만들어요.'),
+    S('다 끝났으면 아래 심화 활동에 도전해요.','움직이는 영상과 QR을 만들어 달력에 붙일 수 있어요.')]},
+  {short:'달력·전시회', title:'Canva로 달력 만들고 전시하기', goal:'Canva 템플릿으로 달력을 완성하고, 친구들과 전시회를 열어요.', links:['template','drive','canva'], extras:['titleMaker','galleryLink','gallery'], steps:[
+    S('패들렛의 2027 달력 양식을 열고 템플릿 사용을 눌러요.','사본이 만들어지면 내 달력이 돼요.'),
+    S('업로드 메뉴에서 내 폴더의 그림 12장을 올려요.','Ctrl 키를 누른 채 여러 장을 골라 한 번에 올릴 수 있어요.'),
+    S('달마다 양 그림을 지우고, 같은 자리에 내 그림을 넣어요.','그림 모서리를 끌어 양 그림과 비슷한 크기로 맞춰요.'),
+    S('표지의 양 그림을 내 캐릭터로 바꾸고, 내 이름과 나의 각오를 써요.','아래 각오 카드를 눌러 복사할 수 있어요.'),
+    S('(심화) 5차시에 만든 QR이 있으면 그 달 페이지에 붙여요.','없으면 이 단계는 넘어가요.'),
+    S('공유 → 공개 보기 링크를 복사해서 아래 전시회에 올려요.'),
+    S('친구 달력을 보고 반응 버튼을 눌러요.')]}
 ];
 
 const O = (label, em, v, sub) => ({label, em, v: v ?? label, sub});
@@ -248,25 +249,32 @@ const LINE = '굵고 일정한 검은 선으로 그린 심플한 손그림 라�
 const animalTxt = v => { const [n, d] = v.split('|'); return {n, d}; };
 const SHEET = '첫 번째 그림의 캐릭터를 같은 선 그림체로 서 있기, 앉기, 달리기 세 가지 포즈로 나란히 그려줘. 캐릭터 모양과 선 굵기는 그대로, 아이보리 단색 배경.';
 const FIX1 = ['선을 더 굵고 단순하게 그려줘','몸 안의 색을 지우고 하얗게 해줘','그림자와 질감을 지워줘','더 웃는 얼굴로 바꿔줘','안경을 씌워줘','포인트 색은 한 군데만 남겨줘','몸 전체가 보이게 다시 그려줘'];
-const FIX4 = ['첫 번째 그림의 캐릭터와 똑같은 선 그림체로 다시 그려줘','배경을 색칠하지 말고 선으로만 그려줘','캐릭터를 더 크게 그려줘','그림 속 글씨를 지워줘','배경을 더 밝게 해줘','캐릭터가 웃는 얼굴이면 좋겠어'];
+const FIX4 = ['배경을 모두 지우고 아이보리 단색으로 해줘','더 단순하게, 소품은 하나만 남겨줘','첫 번째 그림의 캐릭터와 똑같은 선 그림체로 다시 그려줘','색을 지우고 빨간색 포인트 한 군데만 남겨줘','그림 속 글씨를 지워줘','캐릭터가 웃는 얼굴이면 좋겠어'];
 const MONTHS = [
-  ['새해·눈',['눈사람을 만드는','썰매를 타는','떡국을 먹는'],'눈 오는 날',['눈사람','썰매','목도리','떡국','해돋이','눈','털장갑']],
-  ['설날·졸업',['세배하는','윷놀이하는','연을 날리는'],'눈 오는 날',['한복','복주머니','윷놀이','연','꽃다발','졸업모자','털모자']],
-  ['입학·봄',['학교에 가는','산책하는','손을 흔드는'],'맑은 날',['책가방','새싹','개나리','학교','연필','나비','봄꽃']],
-  ['벚꽃·소풍',['벚꽃을 구경하는','소풍을 가는','자전거를 타는'],'벚꽃 피는 봄',['벚꽃','도시락','나비','자전거','돗자리','튤립','화분']],
-  ['어린이날·가족',['선물을 주는','놀이공원에서 노는','풍선을 든'],'맑은 날',['카네이션','풍선','선물','장미','회전목마','케이크','가족']],
-  ['초여름·숲',['캠핑하는','산책하는','우산을 쓰고 걷는'],'비 오는 날',['텐트','수국','반딧불이','나무','우비','달팽이','캠핑']],
-  ['장마·방학',['우산을 쓰고 걷는','수박을 먹는','물놀이하는'],'비 오는 날',['우산','무지개','수박','장화','매미','선풍기','계곡']],
-  ['바다·여름',['수영하는','팥빙수를 먹는','불꽃놀이를 보는'],'뜨거운 여름',['튜브','해바라기','불꽃놀이','팥빙수','모래성','조개','수영복']],
-  ['추석·가을',['송편을 빚는','보름달을 보는','책을 읽는'],'맑은 가을 하늘',['보름달','송편','잠자리','코스모스','책','밤','사과']],
-  ['한글날·단풍',['단풍을 구경하는','등산하는','운동회를 하는'],'단풍 든 가을',['단풍잎','호박','허수아비','고구마','도토리','등산','운동회']],
-  ['낙엽·첫눈',['낙엽을 밟는','붕어빵을 먹는','따뜻한 차를 마시는'],'단풍 든 가을',['낙엽','붕어빵','목도리','은행잎','찻잔','김장','첫눈']],
-  ['크리스마스',['트리를 꾸미는','선물을 주는','눈사람을 만드는'],'반짝이는 밤',['트리','산타모자','선물상자','눈사람','케이크','양말','순록']]
+  ['새해·눈',['눈사람을 만드는','썰매를 타는','떡국을 먹는'],'snow',['눈사람','썰매','목도리','떡국','해돋이','눈','털장갑']],
+  ['설날·졸업',['세배하는','윷놀이하는','연을 날리는'],'heart',['한복','복주머니','윷놀이','연','꽃다발','졸업모자','털모자']],
+  ['입학·봄',['책가방을 멘','손을 흔드는','꽃 냄새를 맡는'],'petal',['책가방','새싹','개나리','학교','연필','나비','봄꽃']],
+  ['벚꽃·소풍',['꽃잎을 잡는','도시락을 든','자전거를 타는'],'petal',['벚꽃','도시락','나비','자전거','돗자리','튤립','화분']],
+  ['어린이날·가족',['선물을 주는','꽃을 든','풍선을 든'],'heart',['카네이션','풍선','선물','장미','회전목마','케이크','가족']],
+  ['초여름·숲',['텐트 앞에 앉은','달팽이를 바라보는','우산을 쓴'],'rain',['텐트','수국','반딧불이','나무','우비','달팽이','캠핑']],
+  ['장마·방학',['우산을 쓴','수박을 먹는','선풍기 앞에 앉은'],'rain',['우산','무지개','수박','장화','매미','선풍기','계곡']],
+  ['바다·여름',['튜브를 낀','팥빙수를 먹는','해바라기를 든'],'sun',['튜브','해바라기','불꽃놀이','팥빙수','모래성','조개','수영복']],
+  ['추석·가을',['송편을 먹는','보름달을 보는','책을 읽는'],'spark',['보름달','송편','잠자리','코스모스','책','밤','사과']],
+  ['한글날·단풍',['호박 옆에 앉은','도토리를 줍는','달리기하는'],'leaf',['단풍잎','호박','허수아비','고구마','도토리','등산','운동회']],
+  ['낙엽·첫눈',['낙엽을 밟는','붕어빵을 먹는','따뜻한 차를 마시는'],'leaf',['낙엽','붕어빵','목도리','은행잎','찻잔','김장','첫눈']],
+  ['크리스마스',['트리를 꾸미는','선물을 주는','눈사람을 만드는'],'snow',['트리','산타모자','선물상자','눈사람','케이크','양말','순록']]
 ].map(([theme, rec, w, props], i) => ({label:(i+1)+'월', em:'', v:i+1, sub:theme, rec, w, props}));
-const ACTIONS = [O('눈사람','⛄','눈사람을 만드는'),O('썰매','🛷','썰매를 타는'),O('떡국','🥣','떡국을 먹는'),O('세배','🙇','세배하는'),O('윷놀이','🎲','윷놀이하는'),O('학교 가기','🏫','학교에 가는'),O('산책','🚶','산책하는'),O('꽃구경','🌸','벚꽃을 구경하는'),O('소풍','🧺','소풍을 가는'),O('자전거','🚲','자전거를 타는'),O('선물','🎁','선물을 주는'),O('놀이공원','🎡','놀이공원에서 노는'),O('풍선','🎈','풍선을 든'),O('캠핑','⛺','캠핑하는'),O('우산','☂️','우산을 쓰고 걷는'),O('물놀이','💦','물놀이하는'),O('수박','🍉','수박을 먹는'),O('수영','🏊','수영하는'),O('팥빙수','🍧','팥빙수를 먹는'),O('불꽃놀이','🎆','불꽃놀이를 보는'),O('송편','🥟','송편을 빚는'),O('보름달','🌕','보름달을 보는'),O('책 읽기','📚','책을 읽는'),O('단풍 구경','🍁','단풍을 구경하는'),O('등산','🥾','등산하는'),O('운동회','🏃','운동회를 하는'),O('낙엽 밟기','🍂','낙엽을 밟는'),O('붕어빵','🐟','붕어빵을 먹는'),O('따뜻한 차','🍵','따뜻한 차를 마시는'),O('트리 꾸미기','🎄','트리를 꾸미는'),O('사진 찍기','📸','사진을 찍는'),O('손 흔들기','👋','손을 흔드는')];
+const ACTIONS = [O('눈사람','⛄','눈사람을 만드는'),O('썰매','🛷','썰매를 타는'),O('떡국','🥣','떡국을 먹는'),O('세배','🙇','세배하는'),O('윷놀이','🎲','윷놀이하는'),O('연날리기','🪁','연을 날리는'),
+  O('책가방','🎒','책가방을 멘'),O('손 흔들기','👋','손을 흔드는'),O('꽃 냄새','🌼','꽃 냄새를 맡는'),O('꽃잎 잡기','🌸','꽃잎을 잡는'),O('도시락','🍱','도시락을 든'),O('자전거','🚲','자전거를 타는'),
+  O('선물','🎁','선물을 주는'),O('꽃 들기','💐','꽃을 든'),O('풍선','🎈','풍선을 든'),O('텐트','⛺','텐트 앞에 앉은'),O('달팽이','🐌','달팽이를 바라보는'),O('우산','☂️','우산을 쓴'),
+  O('수박','🍉','수박을 먹는'),O('선풍기','🌀','선풍기 앞에 앉은'),O('튜브','🛟','튜브를 낀'),O('팥빙수','🍧','팥빙수를 먹는'),O('해바라기','🌻','해바라기를 든'),O('송편','🥟','송편을 먹는'),
+  O('보름달','🌕','보름달을 보는'),O('책 읽기','📚','책을 읽는'),O('호박','🎃','호박 옆에 앉은'),O('도토리','🌰','도토리를 줍는'),O('달리기','🏃','달리기하는'),O('낙엽 밟기','🍂','낙엽을 밟는'),
+  O('붕어빵','🐟','붕어빵을 먹는'),O('따뜻한 차','🍵','따뜻한 차를 마시는'),O('트리 꾸미기','🎄','트리를 꾸미는'),O('서 있기','🧍','가만히 서 있는'),O('앉기','🪑','앉아 있는'),O('기지개','🙆','기지개를 켜는')];
 const PROP_EM = {눈사람:'⛄',썰매:'🛷',목도리:'🧣',떡국:'🥣',해돋이:'🌅',눈:'❄️',털장갑:'🧤',한복:'👘',복주머니:'👛',윷놀이:'🎲',연:'🪁',꽃다발:'💐',졸업모자:'🎓',털모자:'🧶',책가방:'🎒',새싹:'🌱',개나리:'🌼',학교:'🏫',연필:'✏️',나비:'🦋',봄꽃:'🌷',벚꽃:'🌸',도시락:'🍱',자전거:'🚲',돗자리:'🧺',튤립:'🌷',화분:'🪴',카네이션:'🌺',풍선:'🎈',선물:'🎁',장미:'🌹',회전목마:'🎠',케이크:'🎂',가족:'👨‍👩‍👧',텐트:'⛺',수국:'💠',반딧불이:'✨',나무:'🌳',우비:'🧥',달팽이:'🐌',캠핑:'🏕️',우산:'☂️',무지개:'🌈',수박:'🍉',장화:'🥾',매미:'🪲',선풍기:'🌀',계곡:'🏞️',튜브:'🛟',해바라기:'🌻',불꽃놀이:'🎆',팥빙수:'🍧',모래성:'🏰',조개:'🐚',수영복:'🩱',보름달:'🌕',송편:'🥟',잠자리:'🪰',코스모스:'🌸',책:'📚',밤:'🌰',사과:'🍎',단풍잎:'🍁',호박:'🎃',허수아비:'🧑‍🌾',고구마:'🍠',도토리:'🌰',등산:'⛰️',운동회:'🏃',낙엽:'🍂',붕어빵:'🐟',은행잎:'🍂',찻잔:'🍵',김장:'🥬',첫눈:'🌨️',트리:'🎄',산타모자:'🎅',선물상자:'🎁',양말:'🧦',순록:'🦌'};
 const PROPS = [...new Set(MONTHS.flatMap(m => m.props))].map(k => O(k, PROP_EM[k] || '🔹'));
-const WEATHER = [O('눈','❄️','눈 오는 날'),O('비','🌧️','비 오는 날'),O('맑음','☀️','맑은 날'),O('벚꽃 봄','🌸','벚꽃 피는 봄'),O('여름','🌞','뜨거운 여름'),O('가을 하늘','🌤️','맑은 가을 하늘'),O('단풍','🍂','단풍 든 가을'),O('밤','🌙','반짝이는 밤')];
+const D = (l, e, v, k) => Object.assign(O(l, e, v), {k});
+const DECO = [D('하트','❤️','작은 하트 하나','heart'),D('해','☀️','작은 해 하나','sun'),D('눈송이','❄️','작은 눈송이 몇 개','snow'),D('빗방울','💧','작은 빗방울 몇 개','rain'),
+  D('꽃잎','🌸','작은 꽃잎 몇 장','petal'),D('나뭇잎','🍂','작은 나뭇잎 몇 장','leaf'),D('반짝이','✨','작은 반짝이 몇 개','spark'),D('음표','🎵','작은 음표 하나','note'),O('없음','➖','')];
 const MOOD = [O('신나요','🤩','신나는'),O('행복해요','😊','행복한'),O('놀라요','😲','놀란'),O('편안해요','😌','편안한')];
 const VIDEO = [O('겨울','❄️','그림 속 캐릭터가 손을 흔들고, 눈이 천천히 내리는 영상으로 만들어줘.'),O('봄','🌸','벚꽃잎이 흩날리고 캐릭터가 활짝 웃는 영상으로 만들어줘.'),O('여름','🌊','파도가 치고 캐릭터가 물장구치는 영상으로 만들어줘.'),O('가을','🍂','낙엽이 떨어지고 캐릭터가 천천히 걷는 영상으로 만들어줘.'),O('축하','🎉','캐릭터가 신나게 점프하고 반짝이 가루가 흩날리는 영상으로 만들어줘.')];
 const VTAIL = ' 카메라는 천천히 가까워지고, 검은 선 그림체와 캐릭터 모습, 색은 그대로 유지해줘.';
@@ -277,8 +285,8 @@ const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){re
 const st = {lesson: 0, level: store.get('cal_level') || 'seed', slow: true, checks: {}, picks: {}, board: {}, done4: {}, entries: [], sort: 'new', view: 'lesson'};
 const galleryUrl = () => { const base = CFG.siteUrl || (LIVE && /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '');
   return base ? base.replace(/#.*$/, '') + '#gallery' : ''; };
-const tail = () => '첫 번째 그림의 캐릭터 모양, 선 굵기, 그림체를 그대로 유지해줘. 배경도 같은 검은 선으로 간단하게만 그리고, 색은 칠하지 마. 포인트 색은 소품 하나에만 써. 그림 안에 글씨는 넣지 마. ' + CFG.ratio + ' 비율.';
-const monthLine = (act, prop, w, mood) => '첫 번째 그림의 캐릭터가 ' + act + ' 모습. 옆에 ' + prop + '도 함께 그려줘. ' + w + ' 분위기, ' + mood + ' 표정. 배경은 선으로 간단하게, 같은 선 그림체로 그려줘.';
+const tail = () => '첫 번째 그림의 캐릭터 모양, 선 굵기, 그림체를 그대로 유지해줘. 배경은 그리지 말고 연한 아이보리 단색으로 비워 둬. 캐릭터와 소품만 가운데에 작게, 여백은 넉넉하게. 색은 칠하지 말고, 소품 한 군데만 빨간색 포인트. 그림 안에 글씨는 넣지 마. ' + CFG.ratio + ' 비율.';
+const monthLine = (act, prop, deco, mood) => '첫 번째 그림의 캐릭터가 ' + act + ' 모습. 옆에 ' + prop + ' 하나만 작게 그려줘. ' + (deco ? deco + ', ' : '') + mood + ' 표정.';
 
 /* ---------- 도우미 ---------- */
 function h(tag, p, ...kids){ const e = document.createElement(tag);
@@ -311,12 +319,15 @@ function pickGrid(opts, cur, onPick, rec, small){
 function assembler({key, title, note, groups, build, after}){
   const card = h('div', {class:'card'}); const p = st.picks[key] = st.picks[key] || {};
   groups.forEach(g => { if (p[g.id] == null) p[g.id] = 0; });
+  const fitRec = () => { const c = {}; groups.forEach(g => c[g.id] = g.opts[p[g.id]]);
+    groups.forEach(g => { if (!g.rec || g.rec(c, g.opts[p[g.id]])) return; const k = g.opts.findIndex(o => g.rec(c, o)); if (k >= 0) { p[g.id] = k; c[g.id] = g.opts[k]; } }); };
+  if (!p._init) { fitRec(); p._init = 1; }
   const draw = () => {
     const ctx = {}; groups.forEach(g => ctx[g.id] = g.opts[p[g.id]]);
     const text = build(ctx); const box = h('div', {class:'pbox'}, text);
     RC(card, h('h2', {class:'st'}, title), note && h('p', {class:'sub'}, note),
       h('div', {class:'asm'}, h('div', {class:'pk'}, groups.filter(g => !g.show || g.show(ctx)).map((g, i) => [h('div', {class:'gl'}, (i + 1) + '. ' + g.label),
-        pickGrid(g.opts, p[g.id], j => { p[g.id] = j; draw(); }, g.rec && (o => g.rec(ctx, o)), g.small)])),
+        pickGrid(g.opts, p[g.id], j => { p[g.id] = j; if (!g.rec) fitRec(); draw(); }, g.rec && (o => g.rec(ctx, o)), g.small)])),
       h('div', {class:'out'}, h('div', {class:'gl'}, '완성된 문장'), box,
         h('div', {class:'acts'}, h('button', {class:'btn btn-p btn-lg', onclick: () => copy(text)}, '📋 복사하기'), readBtn(text, box), after && after(ctx, text)))));
   };
@@ -343,23 +354,25 @@ const EXTRAS = {
       promptCard('🐑 예시: 양', build({animal:ANIMALS.find(a => a.label === '양'), mine:MINE[1], expr:EXPR[0], pose:POSE[2], color:COLOR[0]})),
       promptCard('포즈 3개 그려 보기 (선택)', SHEET, '캐릭터가 늘 같은 모습으로 나오는지 확인해요.')]; },
   fix1(){ return fixCard(FIX1); }, fix4(){ return fixCard(FIX4); },
-  builder(){
+  builderA(){ return EXTRAS._builder(1, 6); }, builderB(){ return EXTRAS._builder(7, 12); },
+  _builder(from, to){
+    const MS = MONTHS.filter(m => m.v >= from && m.v <= to);
     const after = (m, text) => h('button', {class:'btn btn-g btn-lg', onclick: () => { st.board[m] = text; drawBoard(); toast('📥 ' + m + '월에 넣었어요'); }}, '📥 이 달에 넣기');
-    if (st.level === 'seed') return assembler({key:'month', title:'달별 프롬프트 조립하기', note:'달을 고르면 그 달 검색어 카드가 나와요. Canva에 붙인 그림과 같은 카드를 골라요.',
-      groups:[{id:'month', label:'몇 월?', opts:MONTHS, small:true}, {id:'act', label:'무엇을 하나요?', opts:ACTIONS, rec:(c, o) => c.month.rec.includes(o.v)},
-        ...MONTHS.map(m => ({id:'p' + m.v, label:'Canva에 붙인 그림 (' + m.label + ' 검색어)', opts: m.props.map(k => O(k, PROP_EM[k] || '🔹')), small:true, show: c => c.month.v === m.v})),
-        {id:'w', label:'날씨·계절', opts:WEATHER, rec:(c, o) => c.month.w === o.v}, {id:'mood', label:'기분', opts:MOOD}],
-      build: c => monthLine(c.act.v, c['p' + c.month.v].v, c.w.v, c.mood.v),
+    if (st.level === 'seed') return assembler({key:'month' + from, title:'달별 프롬프트 조립하기 (' + from + '월~' + to + '월)', note:'달을 고르면 그 달 검색어 카드가 나와요. Canva에 붙인 그림과 같은 카드를 골라요.',
+      groups:[{id:'month', label:'몇 월?', opts:MS, small:true}, {id:'act', label:'무엇을 하나요?', opts:ACTIONS, rec:(c, o) => c.month.rec.includes(o.v)},
+        ...MS.map(m => ({id:'p' + m.v, label:'Canva에 붙인 그림 (' + m.label + ' 검색어)', opts: m.props.map(k => O(k, PROP_EM[k] || '🔹')), small:true, show: c => c.month.v === m.v})),
+        {id:'d', label:'작은 꾸밈', opts:DECO, rec:(c, o) => c.month.w === o.k}, {id:'mood', label:'기분', opts:MOOD}],
+      build: c => monthLine(c.act.v, c['p' + c.month.v].v, c.d.v, c.mood.v),
       after: (c, text) => after(c.month.v, text)});
-    const f = st.picks.sprout3 = st.picks.sprout3 || {m:1, a:'', p:'', w:'', mo:''};
+    const key = 'sprout' + from; const f = st.picks[key] = st.picks[key] || {m:from, a:'', p:'', d:'', mo:''};
     const out = h('textarea', {class:'in', 'aria-label':'완성된 프롬프트'});
-    const sync = () => { out.value = monthLine(f.a || '[무엇을 하는]', f.p || '[소품]', f.w || '[계절·날씨]', f.mo || '[기분]'); };
+    const sync = () => { out.value = monthLine(f.a || '[무엇을 하는]', f.p || '[붙인 그림]', f.d || '[작은 꾸밈]', f.mo || '[기분]'); };
     const inp = (k, label, ph) => h('div', {class:'fld'}, h('label', {}, label), (() => { const i = h('input', {class:'in', placeholder:ph}); i.value = f[k]; i.addEventListener('input', () => { f[k] = i.value.trim(); sync(); }); return i; })());
-    const sel = h('select', {class:'in', 'aria-label':'달'}, MONTHS.map(m => h('option', {value:m.v}, m.label + ' · ' + m.sub + ' (' + m.props.join(', ') + ')'))); sel.value = f.m; sel.onchange = () => f.m = +sel.value;
+    const sel = h('select', {class:'in', 'aria-label':'달'}, MS.map(m => h('option', {value:m.v}, m.label + ' · ' + m.sub + ' (' + m.props.join(', ') + ')'))); sel.value = f.m; sel.onchange = () => f.m = +sel.value;
     sync();
-    return h('div', {class:'card'}, h('h2', {class:'st'}, '빈칸 채워 프롬프트 만들기'), h('p', {class:'sub'}, '빈칸을 채우면 아래 문장이 바뀌어요. 문장을 직접 고쳐도 돼요.'),
+    return h('div', {class:'card'}, h('h2', {class:'st'}, '빈칸 채워 프롬프트 만들기 (' + from + '월~' + to + '월)'), h('p', {class:'sub'}, '빈칸을 채우면 아래 문장이 바뀌어요. 그림은 하나만, 단순하게 써요.'),
       h('div', {class:'fld'}, h('label', {}, '몇 월?'), sel),
-      h('div', {class:'two'}, inp('a', '무엇을 하는 모습?', '예) 눈사람을 만드는'), inp('p', 'Canva에 붙인 그림', '예) 눈사람'), inp('w', '계절·날씨', '예) 눈 오는 날'), inp('mo', '기분', '예) 신나는')),
+      h('div', {class:'two'}, inp('a', '무엇을 하는 모습?', '예) 눈사람을 만드는'), inp('p', 'Canva에 붙인 그림 (하나)', '예) 목도리'), inp('d', '작은 꾸밈 (없어도 돼요)', '예) 작은 눈송이 몇 개'), inp('mo', '기분', '예) 신나는')),
       h('div', {class:'gl'}, '완성된 문장'), out,
       h('div', {class:'acts'}, h('button', {class:'btn btn-p btn-lg', onclick: () => copy(out.value)}, '📋 복사하기'), readBtn(() => out.value, out),
         h('button', {class:'btn btn-g btn-lg', onclick: () => { st.board[f.m] = out.value; drawBoard(); toast('📥 ' + f.m + '월에 넣었어요'); }}, '📥 이 달에 넣기'))); },
@@ -368,7 +381,7 @@ const EXTRAS = {
   _months(from, to){
     const card = h('div', {class:'card'});
     const draw = () => { const n = Object.entries(st.done4).filter(([k, v]) => v && +k >= from && +k <= to).length;
-      RC(card, h('h2', {class:'st'}, from + '월~' + to + '월 그림 체크'), h('p', {class:'sub'}, '2차시에 이 앱에서 만든 문장이 있으면 꼬리 문장까지 함께 복사돼요. 없으면 꼬리 문장만 복사돼요.'),
+      RC(card, h('h2', {class:'st'}, from + '월~' + to + '월 그림 체크'), h('p', {class:'sub'}, '이 앱 그림카드로 만든 문장이 있으면 꼬리 문장까지 함께 복사돼요. 없으면 꼬리 문장만 복사돼요.'),
         h('div', {class:'bar', role:'progressbar', 'aria-valuenow':n, 'aria-valuemax':6}, h('i', {style:'width:' + (n / 6 * 100) + '%'})), h('p', {class:'sub'}, n + ' / 6 완성'),
         h('div', {class:'mgrid'}, MONTHS.filter(m => m.v >= from && m.v <= to).map(m => h('div', {class:'mt' + (st.done4[m.v] ? ' done' : '')}, h('b', {}, m.label), h('span', {class:'badge ' + (st.board[m.v] ? 'b-mint' : 'b-fill')}, st.board[m.v] ? '프롬프트 있음' : m.sub),
           h('button', {class:'btn btn-p', onclick: () => st.board[m.v] ? copy(st.board[m.v] + ' ' + tail()) : (copy(tail()), toast('Canva 모음의 ' + m.label + ' 프롬프트를 먼저 붙이고, 꼬리 문장을 붙여요'))}, '📋 복사'),
@@ -376,10 +389,12 @@ const EXTRAS = {
     };
     draw(); return card; },
   tail(){ return promptCard('꼬리 문장', tail(), 'Canva에서 프롬프트를 붙여 넣었다면, 바로 뒤에 이 문장을 붙여요. 캐릭터와 그림체가 바뀌지 않게 해 줘요.'); },
-  titleMaker(){ const box = h('div', {class:'chips'}); const i = h('input', {class:'in', placeholder:'내 이름을 써요'});
-    const draw = () => { const n = i.value.trim() || '○○'; RC(box, ...[n + '의 2027 달력', n + '의 열두 달 여행', '2027 ' + n + ' 달력'].map(t => h('button', {class:'chip', onclick: () => copy(t)}, t))); };
-    i.addEventListener('input', draw); draw();
-    return h('div', {class:'card'}, h('h2', {class:'st'}, '표지 제목 만들기'), h('p', {class:'sub'}, '이름을 쓰고, 마음에 드는 제목을 눌러 복사해요.'), h('div', {class:'fld'}, i), box); },
+  titleMaker(){ const box = h('div', {class:'chips'});
+    const list = ['매일 웃으며 지내기','건강하게 지내기','운동 열심히 하기','친구와 사이좋게 지내기','책 많이 읽기','새로운 것 배우기','가족을 많이 돕기','하루에 한 번 칭찬하기'];
+    RC(box, ...list.map(t => h('button', {class:'chip', onclick: () => copy(t)}, t)));
+    return h('div', {class:'card'}, h('h2', {class:'st'}, '나의 각오 고르기'), h('p', {class:'sub'}, '표지의 나의 각오 자리에 쓸 문장이에요. 누르면 복사돼요. 내 생각으로 써도 좋아요.'), box); },
+  advIntro(){ return h('div', {class:'card', style:'border:2px dashed var(--primary)'}, h('span', {class:'badge b-prem'}, '🚀 심화 활동'), h('h2', {class:'st', style:'margin-top:8px'}, '일찍 끝난 친구: 움직이는 달력 만들기'),
+    h('p', {class:'sub'}, '① 마음에 드는 달 그림으로 Gemini 영상을 만들어요. ② 영상을 드라이브에 올리고 링크가 있는 모든 사용자로 공유해요. ③ 아래 QR 만들기에 링크를 넣어 QR을 저장해요. QR은 6차시에 그 달 페이지에 붙여요.')); },
   video(){ return assembler({key:'video', title:'영상 프롬프트 고르기', note:'내 그림에 어울리는 움직임을 골라요.', groups:[{id:'v', label:'어떤 움직임?', opts:VIDEO}], build: c => c.v.v + VTAIL}); },
   qr(){ return h('div', {class:'card'}, h('h2', {class:'st'}, 'QR 만들기'), h('p', {class:'sub'}, '드라이브 영상 링크를 붙여 넣고 만들기를 눌러요. QR 그림에서 마우스 오른쪽 버튼 → 이미지를 다른 이름으로 저장을 눌러요.'),
     h('div', {class:'two'}, qrSlot(1), qrSlot(2))); },
