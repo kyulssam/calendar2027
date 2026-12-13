@@ -7,7 +7,7 @@ window.APP_CONFIG = {
 
   // Canva 프롬프트 활동지 템플릿 링크 (2~4차시 '📝 Canva 학습지' 버튼)
   // Canva 활동지 → 공유 → '템플릿 링크'를 복사해 넣으면 학생이 누를 때마다 사본이 만들어져요.
-  worksheetUrl: '',
+  worksheetUrl: 'https://canva.link/cqmahjozxvqo2cb',
 
   // 2027 달력 양식 템플릿 링크 (6차시 '📅 선생님 달력 템플릿' 버튼)
   canvaTemplateUrl: 'https://canva.link/yyaq7simsd0ahez',
